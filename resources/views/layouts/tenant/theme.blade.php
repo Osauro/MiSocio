@@ -201,7 +201,7 @@
     <script src="{{ asset('assets/js/chart/apex-chart/apex-chart.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('assets/js/custom.js') }}?v=3"></script>
-    <script src="{{ asset('assets/js/misocio-ux.js') }}?v=4"></script>
+    <script src="{{ asset('assets/js/misocio-ux.js') }}?v=5"></script>
 
     <script>
         // Alpine.js Store para el loading overlay global

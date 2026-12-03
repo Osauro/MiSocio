@@ -371,11 +371,21 @@
         const file = inputEl && inputEl.files && inputEl.files[0];
         if (!file || !wireInstance) return;
 
+        // Limpiar input inmediatamente para permitir volver a seleccionar el mismo archivo
+        try { inputEl.value = ''; } catch (e) {}
+
+        const onFinish = () => {};
+        const onError = () => {
+            if (window.misocioToast) {
+                window.misocioToast('error', 'No se pudo subir la imagen. Verifica el tamaño o formato e intenta nuevamente.');
+            }
+        };
+
         try {
             const compressed = await misocioComprimirImagen(file, opciones);
-            wireInstance.upload(propertyName, compressed);
+            wireInstance.upload(propertyName, compressed, onFinish, onError);
         } catch (err) {
-            wireInstance.upload(propertyName, file);
+            wireInstance.upload(propertyName, file, onFinish, onError);
         }
     }
 
