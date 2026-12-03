@@ -126,9 +126,6 @@
                     <button type="button" class="ms-modal-icon-btn" onclick="toggleMisocioTheme()" title="Cambiar modo claro/oscuro">
                         <i class="fa-solid fa-moon" data-ms-theme-icon></i>
                     </button>
-                    <button type="button" class="ms-modal-icon-btn ms-modal-close-btn" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
                 </div>
             </div>
 

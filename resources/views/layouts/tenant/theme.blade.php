@@ -74,7 +74,7 @@
     <link rel="shortcut icon" href="{{ asset('assets/images/icon-192.png') }}" type="image/png" />
 
     <!-- PWA -->
-    <link rel="manifest" href="/manifest.json?theme={{ $themeNumber }}" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/assets/images/icon-192.png" />
     <link rel="apple-touch-startup-image" href="/assets/images/misocio.png" />
     <meta name="mobile-web-app-capable" content="yes" />

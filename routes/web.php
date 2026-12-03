@@ -40,13 +40,8 @@ Route::get('/', function () {
     return view('welcome', compact('planes'));
 });
 
-// Manifest PWA dinámico (color según tenant activo o parámetro ?theme=1..10)
+// Manifest PWA (negro neutro para la barra inferior nativa de Android; la barra superior sigue usando el color del tenant vía <meta name="theme-color">)
 Route::get('/manifest.json', function () {
-    $themeParam = request()->integer('theme');
-    $color = ($themeParam >= 1 && $themeParam <= 10)
-        ? getThemeColor($themeParam)
-        : getThemeColor();
-
     return response()->json([
         'name'            => 'MiSocio',
         'short_name'      => 'MiSocio',
@@ -55,8 +50,8 @@ Route::get('/manifest.json', function () {
         'scope'           => '/',
         'display'         => 'standalone',
         'orientation'     => 'portrait-primary',
-        'background_color'=> $color,
-        'theme_color'     => $color,
+        'background_color'=> '#000000',
+        'theme_color'     => '#000000',
         'handle_links'    => 'preferred',
         'prefer_related_applications' => false,
         'icons'           => [

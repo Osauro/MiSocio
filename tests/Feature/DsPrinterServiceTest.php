@@ -203,8 +203,16 @@ class DsPrinterServiceTest extends TestCase
         $response->assertSee('DS Printer');
         $response->assertSee('UniversalJob v3');
         $response->assertSee('window.lanzarDsPrintUri', false);
-        $response->assertSee('ms-modal-close-btn', false);
+        $response->assertDontSee('ms-modal-close-btn', false);
         $response->assertDontSee('/api/print/universal', false);
+
+        // Suscripción también sin contenedor externo starter-main
+        $subResp = $this->actingAs($this->admin)
+            ->withSession(['current_tenant_id' => $this->tenant->id])
+            ->get(route('suscripcion'));
+        $subResp->assertOk();
+        $subResp->assertSee('ms-action-bar', false);
+        $subResp->assertDontSee('starter-main', false);
     }
 
     public function test_cambiar_usuario_is_completely_removed_for_admins_and_operators(): void

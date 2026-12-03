@@ -1,43 +1,39 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <!-- Header con botón de crear -->
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="mb-0">
-                                <i class="fa-solid fa-credit-card me-2"></i>
-                                Mis Suscripciones
-                            </h3>
-                            <button wire:click="crearTenant" class="btn btn-primary">
-                                <i class="fa-solid fa-plus me-1"></i>
-                                Nueva Tienda
-                            </button>
-                        </div>
-                    </div>
+    {{-- Action Bar estilo MiSocio (a ancho completo, igual que Ventas) --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Mis Suscripciones</span>
+        </h1>
 
-                    <div class="card-body pt-3">
-                        @if($misTenants->count() > 0)
-                                    <div class="row">
-                                        @foreach($misTenants as $t)
-                                            @php
-                                                $diasRestantesTenant = $t->bill_date ? (int) now()->diffInDays($t->bill_date, false) : null;
-                                                $estadoTenant = $diasRestantesTenant < 0 ? 'vencida' :
-                                                    ($diasRestantesTenant <= 7 ? 'por-vencer' : 'activa');
-                                                $colorTenant = $estadoTenant === 'activa' ? 'success' :
-                                                    ($estadoTenant === 'por-vencer' ? 'warning' : 'danger');
-                                                $esActual = $tenant && $tenant->id === $t->id;
-                                            @endphp
+        <div class="ms-action-buttons">
+            <button type="button" wire:click="crearTenant" class="ms-icon-btn btn-primary-ms" title="Nueva Tienda">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nueva Tienda</span>
+            </button>
+        </div>
+    </div>
 
-                                            <div class="col-md-6 col-lg-4 mb-3">
-                                                @php
-                                                    $themeColor = getThemeColor($t->theme_number);
-                                                    $cardStyle = $esActual
-                                                        ? "border: 1.5px solid {$themeColor}; background-color: {$themeColor}18;"
-                                                        : "border: 1px solid #dee2e6;";
-                                                @endphp
-                                                <div class="card h-100 shadow-sm" style="{{ $cardStyle }}">
+    @if($misTenants->count() > 0)
+        <div class="row g-2">
+            @foreach($misTenants as $t)
+                @php
+                    $diasRestantesTenant = $t->bill_date ? (int) now()->diffInDays($t->bill_date, false) : null;
+                    $estadoTenant = $diasRestantesTenant < 0 ? 'vencida' :
+                        ($diasRestantesTenant <= 7 ? 'por-vencer' : 'activa');
+                    $colorTenant = $estadoTenant === 'activa' ? 'success' :
+                        ($estadoTenant === 'por-vencer' ? 'warning' : 'danger');
+                    $esActual = $tenant && $tenant->id === $t->id;
+                @endphp
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    @php
+                        $themeColor = getThemeColor($t->theme_number);
+                        $cardStyle = $esActual
+                            ? "border: 1.5px solid {$themeColor}; background-color: {$themeColor}14;"
+                            : "border: 1px solid var(--ms-card-border);";
+                    @endphp
+                    <div class="card h-100 shadow-sm mb-0" style="{{ $cardStyle }}">
                                                     <div class="card-body">
                                                         <div class="d-flex justify-content-between align-items-start mb-2">
                                                             <div class="flex-grow-1">
@@ -117,24 +113,20 @@
                                                 </div>
                                             </div>
                                         @endforeach
-                                    </div>
-                        @else
-                            <div class="text-center py-5">
-                                <i class="fa-solid fa-store-slash fa-5x mb-3 text-muted"></i>
-                                <h5 class="text-muted">No tienes tiendas creadas</h5>
-                                <p class="text-muted">Crea tu primera tienda para comenzar</p>
-                                <button wire:click="crearTenant" class="btn btn-primary">
-                                    <i class="fa-solid fa-plus me-1"></i>
-                                    Crear Mi Primera Tienda
-                                </button>
-                            </div>
-                        @endif
-
-                    </div>
-                </div>
+        </div>
+    @else
+        <div class="card border shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fa-solid fa-store-slash fa-4x mb-3 text-muted"></i>
+                <h5 class="text-muted">No tienes tiendas creadas</h5>
+                <p class="text-muted">Crea tu primera tienda para comenzar</p>
+                <button wire:click="crearTenant" class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-1"></i>
+                    Crear Mi Primera Tienda
+                </button>
             </div>
         </div>
-    </div>
+    @endif
 
     <!-- Modal para Crear Tenant -->
     @if($modalOpen)
@@ -187,7 +179,7 @@
                                         class="form-control @error('domain') is-invalid @enderror"
                                         placeholder="mitienda.com">
                                     @error('domain') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                    <small class="text-muted">Puedes configurar esto despu├®s</small>
+                                    <small class="text-muted">Puedes configurar esto después</small>
                                 </div>
 
                                 <!-- Separador -->
