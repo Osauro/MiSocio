@@ -20,7 +20,7 @@
         // Forzar el color del progress bar de Livewire (wire:navigate) antes de que Livewire inyecte su CSS
         config(['livewire.navigate.progress_bar_color' => $landlordThemeColor]);
     @endphp
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href="/manifest.json?v=2" />
     <link rel="apple-touch-icon" href="/assets/images/icon-192.png" />
     <link rel="apple-touch-startup-image" href="/assets/images/misocio_bg.png" />
     <meta name="mobile-web-app-capable" content="yes" />

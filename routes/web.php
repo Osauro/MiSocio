@@ -43,10 +43,11 @@ Route::get('/', function () {
 // Manifest PWA (negro neutro para la barra inferior nativa de Android; la barra superior sigue usando el color del tenant vía <meta name="theme-color">)
 Route::get('/manifest.json', function () {
     return response()->json([
+        'id'              => '/ventas?pwa=2',
         'name'            => 'MiSocio',
         'short_name'      => 'MiSocio',
         'description'     => 'Sistema de gestión para tu negocio',
-        'start_url'       => '/ventas',
+        'start_url'       => '/ventas?pwa=2',
         'scope'           => '/',
         'display'         => 'standalone',
         'orientation'     => 'portrait-primary',
