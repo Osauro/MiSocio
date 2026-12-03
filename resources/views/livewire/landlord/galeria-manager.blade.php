@@ -125,32 +125,37 @@
              onclick="event.stopPropagation()">
     </div>
 
+    @script
     <script>
-        function abrirLightbox(src, alt) {
+        window.abrirLightbox = function (src, alt) {
             const overlay = document.getElementById('lightbox-overlay');
             const img = document.getElementById('lightbox-img');
             img.src = src;
             img.alt = alt;
             overlay.style.display = 'flex';
             document.body.style.overflow = 'hidden';
-        }
-        function cerrarLightbox() {
-            document.getElementById('lightbox-overlay').style.display = 'none';
+        };
+        window.cerrarLightbox = function () {
+            const overlay = document.getElementById('lightbox-overlay');
+            if (overlay) overlay.style.display = 'none';
             document.body.style.overflow = '';
-        }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarLightbox(); });
+        };
 
-        // Mostrar spinner al seleccionar archivo
-        document.addEventListener('change', function (e) {
-            if (e.target && e.target.type === 'file' && e.target.getAttribute('wire:model') === 'nuevaImagen') {
-                if (e.target.files && e.target.files.length > 0) {
-                    const overlay = document.getElementById('upload-overlay');
-                    if (overlay) overlay.style.display = 'flex';
+        if (!window.__msGaleriaBound) {
+            window.__msGaleriaBound = true;
+
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') window.cerrarLightbox(); });
+
+            // Mostrar spinner al seleccionar archivo
+            document.addEventListener('change', function (e) {
+                if (e.target && e.target.type === 'file' && e.target.getAttribute('wire:model') === 'nuevaImagen') {
+                    if (e.target.files && e.target.files.length > 0) {
+                        const overlay = document.getElementById('upload-overlay');
+                        if (overlay) overlay.style.display = 'flex';
+                    }
                 }
-            }
-        }, true);
+            }, true);
 
-        document.addEventListener('livewire:init', () => {
             Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
                 succeed(() => {
                     const overlay = document.getElementById('upload-overlay');
@@ -161,6 +166,7 @@
                     if (overlay) overlay.style.display = 'none';
                 });
             });
+
             Livewire.on('swal:pedir-nombre', (data) => {
                 const id = data[0]?.id ?? data.id;
                 Swal.fire({
@@ -178,6 +184,7 @@
                     }
                 });
             });
-        });
+        }
     </script>
+    @endscript
 </div>

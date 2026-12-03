@@ -17,7 +17,7 @@
         init() {
             const isPortrait = document.documentElement.classList.contains('ms-portrait') ||
                                document.documentElement.classList.contains('ms-forced-portrait') ||
-                               window.innerWidth < 768;
+                               window.innerWidth < 992;
             if (!isPortrait) {
                 if (!window.__msPaginateSynced) {
                     window.__msPaginateSynced = {};

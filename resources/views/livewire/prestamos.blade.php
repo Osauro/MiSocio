@@ -347,5 +347,5 @@
     @endscript
 
     <!-- Componente anidado de Kardex Modal -->
-    <livewire:kardex-modal />
+    <livewire:kardex-modal wire:key="prestamos-kardex-modal" />
 </div>

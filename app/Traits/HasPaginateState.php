@@ -32,7 +32,7 @@ trait HasPaginateState
     public function loadMore(int $step = 10): void
     {
         $actual = (int) ($this->perPage ?? 12);
-        $this->perPage = min(500, ($actual > 0 ? $actual : 12) + max(1, $step));
+        $this->perPage = min(2000, ($actual > 0 ? $actual : 12) + max(1, $step));
 
         if (method_exists($this, 'resetPage')) {
             $this->resetPage();

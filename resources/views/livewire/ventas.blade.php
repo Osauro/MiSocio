@@ -795,5 +795,5 @@
     @endif
 
     <!-- Componente anidado de Kardex Modal -->
-    <livewire:kardex-modal />
+    <livewire:kardex-modal wire:key="ventas-kardex-modal" />
 </div>

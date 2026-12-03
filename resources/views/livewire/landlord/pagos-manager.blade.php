@@ -295,6 +295,7 @@
                 </div>
             </div>
         </div>
+    </div>
 
     @include('partials.mobile-load-more', ['results' => $pagos, 'label' => 'pagos'])
     @include('partials.paginate-bar', ['results' => $pagos, 'storageKey' => 'pagos'])

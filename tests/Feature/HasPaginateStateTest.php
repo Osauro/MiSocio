@@ -2,8 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Categorias;
+use App\Livewire\Clientes;
+use App\Livewire\Compras;
+use App\Livewire\Hospedajes;
+use App\Livewire\Inventarios;
+use App\Livewire\Kardex;
+use App\Livewire\Landlord\GaleriaManager;
+use App\Livewire\Landlord\PagosManager;
+use App\Livewire\Landlord\PlanesSuscripcion;
+use App\Livewire\Landlord\TenantsManager;
+use App\Livewire\Movimientos;
 use App\Livewire\Prestamos;
+use App\Livewire\Productos;
+use App\Livewire\Usuarios;
+use App\Livewire\Ventas;
+use App\Models\Categoria;
 use App\Models\Prestamo;
+use App\Models\Producto;
 use App\Models\Tenant;
 use App\Models\TenantConfig;
 use App\Models\User;
@@ -174,6 +190,98 @@ class HasPaginateStateTest extends TestCase
                 ->assertSee('ms-tenant-shell', false)
                 ->assertSee('misocio-ui.css', false)
                 ->assertSee('misocio-ux.js', false);
+        }
+    }
+
+    public function test_all_paginated_modules_load_more_and_have_valid_single_root(): void
+    {
+        [$tenant, $user] = $this->createTenantAdmin();
+        TenantConfig::where('tenant_id', $tenant->id)->update(['hospedajes_enabled' => true]);
+
+        // Crear 22 productos para verificar paginación real (15 -> loadMore -> 22)
+        $cat = Categoria::create([
+            'tenant_id' => $tenant->id,
+            'nombre'    => 'Bebidas Test',
+        ]);
+        for ($i = 1; $i <= 22; $i++) {
+            Producto::create([
+                'tenant_id'        => $tenant->id,
+                'categoria_id'     => $cat->id,
+                'nombre'           => sprintf('Producto PagTest %02d', $i),
+                'medida'           => 'Unidad',
+                'cantidad'         => 1,
+                'precio_de_compra' => 5,
+                'precio_por_mayor' => 8,
+                'precio_por_menor' => 10,
+                'stock'            => 10,
+                'control'          => true,
+            ]);
+        }
+
+        $this->actingAs($user);
+        session(['current_tenant_id' => $tenant->id]);
+
+        // 1. Verificar Productos end-to-end (incluye botón Cargar más y raíz única sin <script> suelto)
+        $prodComp = Livewire::test(Productos::class)
+            ->assertSet('perPage', 15)
+            ->assertSee('Cargar más productos (+10)')
+            ->assertSee('Producto PagTest 01')
+            ->assertDontSee('Producto PagTest 22');
+
+        $this->assertStringEndsWith('</div>', trim($prodComp->html()));
+
+        $prodComp->call('loadMore')
+            ->assertSet('perPage', 25)
+            ->assertSee('Producto PagTest 22')
+            ->assertSee('Todos los registros cargados (22)');
+
+        // 2. Verificar loadMore en los 11 módulos paginados de tenant
+        $tenantModules = [
+            Ventas::class      => 12,
+            Compras::class     => 12,
+            Prestamos::class   => 12,
+            Productos::class   => 15,
+            Categorias::class  => 15,
+            Clientes::class    => 21,
+            Usuarios::class    => 15,
+            Movimientos::class => 15,
+            Kardex::class      => 7,
+            Inventarios::class => 12,
+            Hospedajes::class  => 15,
+        ];
+
+        foreach ($tenantModules as $componentClass => $defaultPerPage) {
+            $comp = Livewire::test($componentClass)
+                ->assertSet('perPage', $defaultPerPage)
+                ->call('loadMore')
+                ->assertSet('perPage', $defaultPerPage + 10);
+
+            $this->assertStringEndsWith('</div>', trim($comp->html()), "{$componentClass} debe tener un único elemento raíz </div>");
+        }
+
+        // 3. Verificar loadMore en los 4 módulos paginados de landlord
+        $landlord = User::create([
+            'name'           => 'Landlord PagTest',
+            'celular'        => '70000099',
+            'password'       => Hash::make('1234'),
+            'is_super_admin' => true,
+        ]);
+        $this->actingAs($landlord);
+
+        $landlordModules = [
+            GaleriaManager::class    => 24,
+            PagosManager::class      => 15,
+            PlanesSuscripcion::class => 10,
+            TenantsManager::class    => 10,
+        ];
+
+        foreach ($landlordModules as $componentClass => $defaultPerPage) {
+            $comp = Livewire::test($componentClass)
+                ->assertSet('perPage', $defaultPerPage)
+                ->call('loadMore')
+                ->assertSet('perPage', $defaultPerPage + 10);
+
+            $this->assertStringEndsWith('</div>', trim($comp->html()), "{$componentClass} debe tener un único elemento raíz </div>");
         }
     }
 }

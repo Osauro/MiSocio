@@ -811,8 +811,8 @@
     @endscript
 
     <!-- Componente anidado de Kardex Modal -->
-    <livewire:kardex-modal />
+    <livewire:kardex-modal wire:key="compras-kardex-modal" />
 
     <!-- Importar compra por QR -->
-    <livewire:importar-compra-qr />
+    <livewire:importar-compra-qr wire:key="compras-importar-qr" />
 </div>

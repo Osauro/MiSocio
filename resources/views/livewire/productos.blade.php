@@ -508,13 +508,14 @@
                 </div>
             </div>
         </div>
+        </div>
     @endif
 
     <!-- Componente Galería Modal -->
-    <livewire:galeria-modal />
+    <livewire:galeria-modal wire:key="productos-galeria-modal" />
 
     <!-- Componente anidado de Kardex Modal -->
-    <livewire:kardex-modal />
+    <livewire:kardex-modal wire:key="productos-kardex-modal" />
 
     @script
     <script>
@@ -527,109 +528,101 @@
         }
 
         // Aplicar foco en precio_por_menor DESPUÉS de que Livewire termine el DOM patch
-        Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
-            succeed(({ snapshot, effects }) => {
-                if (window._focusMenorProductos) {
-                    window._focusMenorProductos = false;
-                    requestAnimationFrame(() => {
+        if (!window.__msProductosHooksBound) {
+            window.__msProductosHooksBound = true;
+
+            Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
+                succeed(({ snapshot, effects }) => {
+                    if (window._focusMenorProductos) {
+                        window._focusMenorProductos = false;
                         requestAnimationFrame(() => {
-                            const el = document.getElementById('precio_por_menor');
-                            if (el) { el.focus(); el.select(); }
+                            requestAnimationFrame(() => {
+                                const el = document.getElementById('precio_por_menor');
+                                if (el) { el.focus(); el.select(); }
+                            });
                         });
-                    });
-                }
+                    }
+                });
             });
-        });
+
+            Livewire.on('reset-tags', () => {
+                window.dispatchEvent(new CustomEvent('reset-tags-alpine'));
+            });
+
+            Livewire.on('load-tags', () => {
+                window.dispatchEvent(new CustomEvent('load-tags-alpine'));
+            });
+
+            Livewire.on('medida-created', () => {
+                Livewire.dispatch('$refresh');
+            });
+        }
+
+        // Alpine.js component para tags profesionales
+        window.tagsInput = function() {
+            return {
+                tags: [],
+                currentTag: '',
+
+                init() {
+                    this.loadTagsFromWire();
+
+                    window.addEventListener('reset-tags-alpine', () => {
+                        this.resetTags();
+                    });
+
+                    window.addEventListener('load-tags-alpine', () => {
+                        this.loadTagsFromWire();
+                    });
+
+                    window.addEventListener('tags-loaded', (event) => {
+                        if (event.detail && event.detail.tags) {
+                            this.$wire.tags_input = event.detail.tags;
+                            this.loadTagsFromWire();
+                        }
+                    });
+                },
+
+                loadTagsFromWire() {
+                    const tagsInput = this.$wire.tags_input;
+                    if (tagsInput && tagsInput.length > 0) {
+                        this.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+                    } else {
+                        this.tags = [];
+                    }
+                },
+
+                resetTags() {
+                    this.tags = [];
+                    this.currentTag = '';
+                    if (this.$refs.hiddenInput) {
+                        this.$refs.hiddenInput.value = '';
+                    }
+                },
+
+                addTag() {
+                    const tag = this.currentTag.trim();
+                    if (tag && !this.tags.includes(tag)) {
+                        this.tags.push(tag);
+                        this.currentTag = '';
+                        this.updateHiddenInput();
+                    }
+                },
+
+                removeTag(index) {
+                    this.tags.splice(index, 1);
+                    this.updateHiddenInput();
+                },
+
+                updateHiddenInput() {
+                    const tagsString = this.tags.join(', ');
+                    if (this.$refs.hiddenInput) {
+                        this.$refs.hiddenInput.value = tagsString;
+                    }
+                    this.$wire.tags_input = tagsString;
+                }
+            };
+        };
     </script>
     @endscript
 </div>
-
-<script>
-    document.addEventListener('livewire:init', () => {
-        Livewire.on('reset-tags', event => {
-            // Disparar evento para limpiar tags en Alpine
-            window.dispatchEvent(new CustomEvent('reset-tags-alpine'))
-        })
-
-        Livewire.on('load-tags', event => {
-            // Disparar evento para cargar tags en Alpine
-            window.dispatchEvent(new CustomEvent('load-tags-alpine'))
-        })
-
-        Livewire.on('medida-created', event => {
-            Livewire.dispatch('$refresh')
-        })
-    })
-
-    // Alpine.js component para tags profesionales
-    function tagsInput() {
-        return {
-            tags: [],
-            currentTag: '',
-
-            init() {
-                // Cargar tags iniciales desde Livewire
-                this.loadTagsFromWire();
-
-                // Escuchar evento para resetear tags
-                window.addEventListener('reset-tags-alpine', () => {
-                    this.resetTags();
-                });
-
-                // Escuchar evento para cargar tags (cuando se edita)
-                window.addEventListener('load-tags-alpine', () => {
-                    this.loadTagsFromWire();
-                });
-
-                // Escuchar eventos de Livewire para resetear o cargar tags
-                window.addEventListener('tags-loaded', (event) => {
-                    if (event.detail && event.detail.tags) {
-                        this.$wire.tags_input = event.detail.tags;
-                        this.loadTagsFromWire();
-                    }
-                });
-            },
-
-            loadTagsFromWire() {
-                const tagsInput = this.$wire.tags_input;
-                if (tagsInput && tagsInput.length > 0) {
-                    this.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
-                } else {
-                    this.tags = [];
-                }
-            },
-
-            resetTags() {
-                this.tags = [];
-                this.currentTag = '';
-                if (this.$refs.hiddenInput) {
-                    this.$refs.hiddenInput.value = '';
-                }
-            },
-
-            addTag() {
-                const tag = this.currentTag.trim();
-                if (tag && !this.tags.includes(tag)) {
-                    this.tags.push(tag);
-                    this.currentTag = '';
-                    this.updateHiddenInput();
-                    // El foco se mantiene automáticamente porque no hay re-renderizado
-                }
-            },
-
-            removeTag(index) {
-                this.tags.splice(index, 1);
-                this.updateHiddenInput();
-            },
-
-            updateHiddenInput() {
-                // Actualizar directamente el valor del input hidden sin disparar Livewire
-                const tagsString = this.tags.join(', ');
-                if (this.$refs.hiddenInput) {
-                    this.$refs.hiddenInput.value = tagsString;
-                }
-                this.$wire.tags_input = tagsString;
-            }
-        }
-    }
-</script>

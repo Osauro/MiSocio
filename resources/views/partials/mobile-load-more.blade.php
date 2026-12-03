@@ -3,7 +3,7 @@
     Uso: @include('partials.mobile-load-more', ['results' => $ventas, 'label' => 'ventas'])
 --}}
 @if(isset($results) && method_exists($results, 'hasMorePages'))
-<div class="ms-mobile-load-more-container my-3 px-2" wire:key="mobile-load-more-{{ $results->perPage() }}-{{ $results->total() }}">
+<div class="ms-mobile-load-more-container my-3 px-2" wire:key="mobile-load-more-{{ $results->currentPage() }}-{{ $results->perPage() }}-{{ $results->total() }}">
     @if($results->hasMorePages())
         <div class="ms-load-more-card p-3 text-center">
             <div class="d-flex align-items-center justify-content-between mb-2 px-1">
@@ -19,6 +19,7 @@
             <button type="button"
                     wire:click.prevent="loadMore"
                     wire:loading.attr="disabled"
+                    wire:target="loadMore"
                     class="btn ms-btn-load-more w-100 py-2 fw-bold"
                     title="Cargar más registros">
                 <span wire:loading.remove wire:target="loadMore">
