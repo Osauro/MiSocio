@@ -8,9 +8,9 @@
         let limit;
 
         if (context === 'card') {
-            limit = is58mm ? 30 : 38;
+            limit = is58mm ? 26 : 34;
         } else if (context === 'search') {
-            limit = is58mm ? 35 : 45;
+            limit = is58mm ? 34 : 44;
         }
 
         if (text.length <= limit) return text;
@@ -18,250 +18,223 @@
         const end = Math.ceil((limit - 3) / 2);
         return text.substring(0, start) + '...' + text.substring(text.length - end);
     }
-}">
-    <style>
-        /* Control de visibilidad en móvil - Cargado inmediatamente */
-        @media (max-width: 767.98px) {
-            .compra-items-wrapper {
-                display: none !important;
-            }
-            .compra-items-wrapper.show-mobile-items {
-                display: block !important;
-            }
-            .compra-search-wrapper.hide-mobile-search {
-                display: none !important;
-            }
-        }
+}"
+     @hide-mobile-cart.window="mostrarCarritoMovil = false">
 
-        /* En desktop siempre mostrar todo */
-        @media (min-width: 768px) {
-            .compra-items-wrapper,
-            .compra-search-wrapper {
-                display: block !important;
-            }
-        }
-    </style>
-
-    <div class="container-fluid">
-        <div class="row starter-main">
-            <div class="col-sm-12">
-                <div class="card">
-                    <div class="card-header card-no-border pb-2 d-none d-md-block" style="position: sticky; top: 0; z-index: 20; background-color: var(--ms-surface-elevated);">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Compra #{{ $compra->numero_folio }}</h3>
-                            <div class="d-flex gap-2">
-                                <button wire:click="cancelarCompra" class="btn btn-secondary">
-                                    <i class="fa-solid fa-times me-1"></i>
-                                    <span class="d-none d-md-inline">Cancelar</span>
-                                </button>
-                                @if(count($items) > 0)
-                                    <button type="button" wire:click="iniciarCompletarCompra" class="btn btn-success">
-                                        <i class="fa-solid fa-check me-1"></i>
-                                        <span class="d-none d-md-inline">Completar</span>
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card-body transaction-history pt-0 mt-3 pb-2">
-                        <div class="row">
-                            <!-- Columna de Items (Izquierda) - Oculta en móvil por defecto -->
-                            <div class="col-md-8 col-lg-9 d-md-block" :class="{ 'd-none': !mostrarCarritoMovil }">
-                                <div class="row g-2">
-                                    @forelse($items as $index => $item)
-                                        <div class="col-md-6 col-lg-4 col-xl-4" wire:key="item-{{ $item['id'] }}">
-                                            <div class="card mb-0 shadow-sm h-100">
-                                                <div class="card-body p-2">
-                                                    <!-- Nombre y Botón -->
-                                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                                        <div class="flex-grow-1">
-                                                            <h5 class="mb-0 fw-bold" :title="'{{ addslashes($item['nombre']) }}'" x-text="truncateMiddle('{{ addslashes($item['nombre']) }}', 'card')"></h5>
-                                                        </div>
-                                                        <a href="javascript:void(0)" class="text-danger ms-1"
-                                                            wire:click="confirmEliminarItem({{ $index }})"
-                                                            title="Eliminar"
-                                                            style="font-size: 1.1rem;">
-                                                            <i class="fa-solid fa-trash"></i>
-                                                        </a>
-                                                    </div>
-
-                                                    <!-- Imagen e Inputs -->
-                                                    <div class="row g-2">
-                                                        <!-- Imagen (Izquierda) -->
-                                                        <div class="col-5">
-                                                            <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}"
-                                                                class="rounded w-100"
-                                                                style="aspect-ratio: 1/1; object-fit: cover;"
-                                                                data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                        </div>
-
-                                                        <!-- Inputs (Derecha) -->
-                                                        <div class="col-7">
-                                                            <div class="row g-1">
-                                                                <!-- Fila 1: Enteros y Unidades -->
-                                                                @if($item['cantidad_por_medida'] > 1)
-                                                                <div class="col-6">
-                                                                    <label class="form-label mb-1 small fw-bold">Enteros</label>
-                                                                    <input type="number"
-                                                                        class="form-control form-control-sm text-end"
-                                                                        wire:model.blur="items.{{ $index }}.enteros"
-                                                                        wire:change="actualizarItem({{ $index }})"
-                                                                        @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'enteros', $event.target.value)"
-                                                                        onclick="this.select()"
-                                                                        inputmode="numeric"
-                                                                        step="1"
-                                                                        min="0"
-                                                                        placeholder="0">
-                                                                </div>
-                                                                <div class="col-6">
-                                                                    <label class="form-label mb-1 small fw-bold">Unidades</label>
-                                                                    <input type="number"
-                                                                        class="form-control form-control-sm text-end"
-                                                                        wire:model.blur="items.{{ $index }}.unidades"
-                                                                        wire:change="actualizarItem({{ $index }})"
-                                                                        @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'unidades', $event.target.value)"
-                                                                        onclick="this.select()"
-                                                                        inputmode="numeric"
-                                                                        step="1"
-                                                                        min="0"
-                                                                        max="{{ $item['cantidad_por_medida'] - 1 }}"
-                                                                        placeholder="0">
-                                                                </div>
-                                                                @else
-                                                                <div class="col-12">
-                                                                    <label class="form-label mb-1 small fw-bold">Cantidad</label>
-                                                                    <input type="number"
-                                                                        class="form-control form-control-sm text-end"
-                                                                        wire:model.blur="items.{{ $index }}.unidades"
-                                                                        wire:change="actualizarItem({{ $index }})"
-                                                                        @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'unidades', $event.target.value)"
-                                                                        onclick="this.select()"
-                                                                        inputmode="numeric"
-                                                                        step="1"
-                                                                        min="0"
-                                                                        placeholder="0">
-                                                                </div>
-                                                                @endif
-
-                                                                <!-- Fila 2: Precio y Subtotal -->
-                                                                <div class="col-6">
-                                                                    <label class="form-label mb-1 small fw-bold">Precio</label>
-                                                                    <input type="number"
-                                                                        class="form-control form-control-sm text-end"
-                                                                        wire:model.live="items.{{ $index }}.precio"
-                                                                        wire:change="actualizarItem({{ $index }})"
-                                                                        onclick="this.select()"
-                                                                        step="1"
-                                                                        min="0"
-                                                                        placeholder="0">
-                                                                </div>
-                                                                <div class="col-6">
-                                                                    <label class="form-label mb-1 small fw-bold">Subtotal</label>
-                                                                    <input type="number"
-                                                                        class="form-control form-control-sm text-end fw-bold"
-                                                                        wire:model.live="items.{{ $index }}.subtotal"
-                                                                        wire:change="actualizarSubtotal({{ $index }})"
-                                                                        onclick="this.select()"
-                                                                        step="1"
-                                                                        min="0"
-                                                                        placeholder="0">
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @empty
-                                        <div class="col-12">
-                                                    <div class="text-center py-5">
-                                                <i class="fa-solid fa-basket-shopping fa-5x text-muted mb-3"></i>
-                                                <p class="h5 text-muted mb-0">No hay productos agregados</p>
-                                                <small class="text-muted">Usa el buscador para agregar productos</small>
-                                            </div>
-                                        </div>
-                                    @endforelse
-                                </div>
-                                <!-- Espaciador para vista móvil -->
-                                <div class="d-md-none" style="min-height: 70px;"></div>
-                            </div>
-
-                            <!-- Columna de Buscador (Derecha) - Oculta cuando se muestra carrito en móvil -->
-                            <div class="col-md-4 col-lg-3 d-md-block" :class="{ 'd-none': mostrarCarritoMovil }">
-                                <div class="card shadow-sm" style="position: sticky; top: 10px; z-index: 1;">
+    <div class="ms-pos-screen">
+        <div class="row g-2">
+            <!-- Columna de Items (Izquierda) - Oculta en móvil por defecto -->
+            <div class="pos-items-col col-12 col-md-8 col-lg-9" :class="{ 'd-none': !mostrarCarritoMovil }">
+                <div class="pos-items-scroll">
+                    <div class="row g-2">
+                        @forelse($items as $index => $item)
+                            @php
+                                $stockItem = (int) ($item['stock'] ?? 0);
+                                $cpm = (int) ($item['cantidad_por_medida'] ?? 1);
+                                if ($cpm > 1) {
+                                    $entS = intdiv($stockItem, $cpm);
+                                    $uniS = $stockItem % $cpm;
+                                    $medS = strtolower(mb_substr($item['medida'] ?? 'u', 0, 1));
+                                    $stockFormateado = ($entS > 0 ? $entS . $medS : '') . ($uniS > 0 ? ($entS > 0 ? ' - ' : '') . $uniS . 'u' : '');
+                                    if ($stockFormateado === '') $stockFormateado = '0u';
+                                } else {
+                                    $stockFormateado = $stockItem . 'u';
+                                }
+                                $sinStockItem = $stockItem <= 0;
+                            @endphp
+                            <div class="col-12 col-md-6 col-xl-4" wire:key="item-{{ $item['id'] }}">
+                                <div class="card pos-cart-item-card mb-0 h-100">
                                     <div class="card-body p-2">
-                                        <!-- Input de Búsqueda con icono -->
-                                        <div class="input-group mb-2">
-                                            <span class="input-group-text text-white" style="background-color: {{ getThemeColor() }};">
-                                                <i class="fa-solid fa-search"></i>
-                                            </span>
-                                            <input type="text"
-                                                id="buscadorCompra"
-                                                class="form-control text-start"
-                                                wire:model.live.debounce.300ms="buscar"
-                                                placeholder="Nombre o código..."
-                                                autofocus>
+                                        <!-- Nombre y Botón Eliminar -->
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <div class="flex-grow-1 min-w-0">
+                                                <h5 class="mb-0 fw-bold text-truncate" style="font-size: 0.9rem;"
+                                                    :title="'{{ addslashes($item['nombre']) }}'"
+                                                    x-text="truncateMiddle('{{ addslashes($item['nombre']) }}', 'card')"></h5>
+                                            </div>
+                                            <button type="button" class="btn btn-link p-0 text-danger ms-1"
+                                                wire:click="confirmEliminarItem({{ $index }})"
+                                                title="Eliminar"
+                                                style="font-size: 1rem; line-height: 1;">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
                                         </div>
 
-                                        <!-- Resultados -->
-                                        <div class="search-results" style="max-height: calc(100vh - 300px); overflow-y: auto;">
-                                            @if(strlen($buscar) >= 2)
-                                                @forelse($productosEncontrados as $producto)
-                                                    @php
-                                                        $yaAgregado = collect($items)->firstWhere('producto_id', $producto['id']);
-                                                    @endphp
-                                                    <div class="card mb-2 border-0 shadow-sm producto-result {{ $yaAgregado ? 'disabled' : '' }}"
-                                                        wire:key="producto-{{ $producto['id'] }}"
-                                                        @if(!$yaAgregado)
-                                                            wire:click="agregarProducto({{ $producto['id'] }})"
-                                                            style="cursor: pointer;"
-                                                        @else
-                                                            style="cursor: not-allowed; opacity: 0.5; background-color: #f8f9fa;"
-                                                        @endif>
-                                                        <div class="card-body p-2">
-                                                            <div class="d-flex align-items-center gap-2">
-                                                                <img src="{{ $producto['photo_url'] }}"
-                                                                    alt="{{ $producto['nombre'] }}"
-                                                                    class="rounded"
-                                                                    style="width: 40px; height: 40px; object-fit: cover;"
-                                                                    data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                <div class="flex-grow-1">
-                                                                    <div class="fw-bold small" :title="'{{ addslashes($producto['nombre']) }}'" x-text="truncateMiddle('{{ addslashes($producto['nombre']) }}', 'search')"></div>
-                                                                    <div class="d-flex gap-1 mt-1">
-                                                                        <span class="badge bg-info text-dark">
-                                                                            Stock: {{ $producto['stock_formateado'] ?? $producto['stock'] }}
-                                                                        </span>
-                                                                        <span class="badge bg-secondary">
-                                                                            {{ $producto['medida'] }} ({{ $producto['cantidad'] ?? 1 }}u)
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                                @if($yaAgregado)
-                                                                    <i class="fa-solid fa-check text-success"></i>
-                                                                @else
-                                                                    <i class="fa-solid fa-plus text-primary"></i>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @empty
-                                                    <div class="text-center text-muted py-3">
-                                                        <i class="fa-solid fa-search fa-2x mb-2"></i>
-                                                        <p class="mb-0 small">No se encontraron productos</p>
-                                                    </div>
-                                                @endforelse
-                                            @else
-                                                <div class="text-center text-muted py-3">
-                                                    <i class="fa-solid fa-keyboard fa-2x mb-2"></i>
-                                                    <p class="mb-0 small">Escribe al menos 2 caracteres</p>
+                                        <!-- Imagen + Stock y Inputs Encuadrados (estilo FADI) -->
+                                        <div class="pos-cart-item-grid">
+                                            <div class="pos-cart-item-media">
+                                                <div class="pos-cart-item-img-box">
+                                                    <img src="{{ $item['imagen'] }}" alt="{{ $item['nombre'] }}"
+                                                        class="rounded"
+                                                        data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
                                                 </div>
-                                            @endif
+                                                <div class="pos-cart-item-stock-box {{ $sinStockItem ? 'ms-stock-zero' : 'ms-stock-high' }}"
+                                                     title="{{ $stockFormateado }}">
+                                                    {{ $stockFormateado }}
+                                                </div>
+                                            </div>
+
+                                            <div class="pos-cart-item-inputs">
+                                                <div class="row g-1">
+                                                    @if($item['cantidad_por_medida'] > 1)
+                                                        <div class="col-6">
+                                                            <label class="form-label mb-0 small fw-bold" style="font-size: 0.68rem; line-height: 1.1;">Enteros</label>
+                                                            <input type="number"
+                                                                class="form-control form-control-sm text-center"
+                                                                wire:model.blur="items.{{ $index }}.enteros"
+                                                                wire:change="actualizarItem({{ $index }})"
+                                                                @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'enteros', $event.target.value)"
+                                                                onclick="this.select()"
+                                                                inputmode="numeric"
+                                                                step="1"
+                                                                min="0"
+                                                                placeholder="0">
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="form-label mb-0 small fw-bold" style="font-size: 0.68rem; line-height: 1.1;">Unidades</label>
+                                                            <input type="number"
+                                                                class="form-control form-control-sm text-center"
+                                                                wire:model.blur="items.{{ $index }}.unidades"
+                                                                wire:change="actualizarItem({{ $index }})"
+                                                                @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'unidades', $event.target.value)"
+                                                                onclick="this.select()"
+                                                                inputmode="numeric"
+                                                                step="1"
+                                                                min="0"
+                                                                max="{{ $item['cantidad_por_medida'] - 1 }}"
+                                                                placeholder="0">
+                                                        </div>
+                                                    @else
+                                                        <div class="col-12">
+                                                            <label class="form-label mb-0 small fw-bold" style="font-size: 0.68rem; line-height: 1.1;">Cantidad</label>
+                                                            <input type="number"
+                                                                class="form-control form-control-sm text-center"
+                                                                wire:model.blur="items.{{ $index }}.unidades"
+                                                                wire:change="actualizarItem({{ $index }})"
+                                                                @keydown.enter.prevent="abrirModalSuma({{ $index }}, 'unidades', $event.target.value)"
+                                                                onclick="this.select()"
+                                                                inputmode="numeric"
+                                                                step="1"
+                                                                min="0"
+                                                                placeholder="0">
+                                                        </div>
+                                                    @endif
+
+                                                    <div class="col-6">
+                                                        <label class="form-label mb-0 small fw-bold" style="font-size: 0.68rem; line-height: 1.1;">Precio</label>
+                                                        <input type="number"
+                                                            class="form-control form-control-sm text-center"
+                                                            wire:model.live="items.{{ $index }}.precio"
+                                                            wire:change="actualizarItem({{ $index }})"
+                                                            onclick="this.select()"
+                                                            step="0.01"
+                                                            min="0"
+                                                            placeholder="0">
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <label class="form-label mb-0 small fw-bold" style="font-size: 0.68rem; line-height: 1.1;">Subtotal</label>
+                                                        <input type="number"
+                                                            class="form-control form-control-sm text-center fw-bold"
+                                                            wire:model.live="items.{{ $index }}.subtotal"
+                                                            wire:change="actualizarSubtotal({{ $index }})"
+                                                            onclick="this.select()"
+                                                            step="0.01"
+                                                            min="0"
+                                                            placeholder="0">
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="pos-cart-empty">
+                                    <div class="pos-cart-empty-icon">
+                                        <i class="fa-solid fa-basket-shopping"></i>
+                                    </div>
+                                    <h5 class="fw-bold mb-1" style="color: var(--ms-text-main);">Carrito de compra vacío</h5>
+                                    <p class="mb-0 small" style="color: var(--ms-text-muted); max-width: 320px;">
+                                        Usa el buscador superior o escanea códigos de barras para comenzar a cargar la compra.
+                                    </p>
+                                </div>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna de Resultados / Catálogo (Derecha) - Usa el buscador global del header -->
+            <div class="pos-catalog-col col-12 col-md-4 col-lg-3" :class="{ 'd-none': mostrarCarritoMovil }">
+                <div class="pos-catalog-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2" style="border-bottom: 1px solid var(--ms-divider);">
+                        <span class="fw-bold" style="font-size: 0.85rem; color: var(--ms-text-main);">
+                            <i class="fa-solid fa-boxes-stacked me-1 text-primary"></i> Catálogo / Resultados
+                        </span>
+                        @if(strlen($buscar) >= 2)
+                            <span class="badge" style="background: var(--ms-primary-gradient); color: #fff; font-size: 0.72rem;">{{ count($productosEncontrados) }}</span>
+                        @endif
+                    </div>
+
+                    <div class="pos-catalog-scroll">
+                        @if(strlen($buscar) >= 2)
+                            @forelse($productosEncontrados as $producto)
+                                @php
+                                    $yaAgregado = collect($items)->firstWhere('producto_id', $producto['id']);
+                                    $sinStock = ($producto['stock'] ?? 0) <= 0;
+                                @endphp
+                                <div class="pos-product-item {{ $yaAgregado ? 'disabled' : '' }}"
+                                    wire:key="producto-{{ $producto['id'] }}"
+                                    @if(!$yaAgregado)
+                                        tabindex="0"
+                                        wire:click="agregarProducto({{ $producto['id'] }})"
+                                        @keydown.enter.prevent="$wire.agregarProducto({{ $producto['id'] }})"
+                                    @endif>
+                                    <img src="{{ $producto['photo_url'] }}"
+                                        alt="{{ $producto['nombre'] }}"
+                                        class="pos-product-thumb"
+                                        loading="lazy"
+                                        data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="pos-product-name" :title="'{{ addslashes($producto['nombre']) }}'" x-text="truncateMiddle('{{ addslashes($producto['nombre']) }}', 'search')"></div>
+                                        <div class="d-flex gap-1 align-items-center mt-1 flex-wrap">
+                                            <span class="badge {{ $sinStock ? 'ms-stock-zero' : 'ms-stock-high' }}" style="font-size: 0.68rem;">
+                                                {{ $producto['stock_formateado'] ?? $producto['stock'] }}
+                                            </span>
+                                            <span class="badge" style="background: var(--ms-surface); color: var(--ms-text-subtle); border: 1px solid var(--ms-card-border); font-size: 0.68rem;">
+                                                {{ $producto['medida'] }} ({{ $producto['cantidad'] ?? 1 }}u)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        @if($yaAgregado)
+                                            <i class="fa-solid fa-circle-check text-success" style="font-size: 1.15rem;" title="Agregado"></i>
+                                        @else
+                                            <div class="pos-product-add-btn">
+                                                <i class="fa-solid fa-plus" style="font-size: 0.78rem;"></i>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-4" style="color: var(--ms-text-muted);">
+                                    <i class="fa-solid fa-search fa-2x mb-2 opacity-50"></i>
+                                    <p class="mb-0 small fw-bold" style="color: var(--ms-text-main);">No se encontraron productos</p>
+                                    <small style="font-size: 0.76rem;">Intenta con otro término en el buscador superior</small>
+                                </div>
+                            @endforelse
+                        @else
+                            <div class="text-center py-5" style="color: var(--ms-text-muted);">
+                                <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--ms-primary-soft); color: var(--ms-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                                    <i class="fa-solid fa-barcode fa-xl"></i>
+                                </div>
+                                <p class="mb-1 fw-bold" style="color: var(--ms-text-main); font-size: 0.92rem;">Búsqueda Rápida</p>
+                                <small style="font-size: 0.78rem; display: block; max-width: 220px; margin: 0 auto;">
+                                    Escribe al menos 2 caracteres en el buscador superior o escanea un código.
+                                </small>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -592,82 +565,94 @@
     </div>
     @endif
 
-<!-- Footer fijo con totales - Oculto en móvil -->
-    <footer class="fixed-footer shadow-sm py-2 d-none d-md-block">
-        <div class="container-fluid">
+    <!-- Espaciador para footer fijo en desktop -->
+    <div class="pos-desktop-spacer" style="height: 68px;"></div>
+
+    <!-- Footer fijo de checkout estilo FADI (Escritorio) -->
+    <footer class="pos-checkout-bar">
+        <div class="container-fluid p-0">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-3">
-                    <div>
-                        <small class="text-muted d-block">Productos</small>
-                        <strong>{{ count($items) }}</strong>
+                    <div class="text-center px-3" style="border-right: 1px solid var(--ms-divider);">
+                        <small style="color: var(--ms-text-subtle); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Compra</small>
+                        <strong style="color: var(--ms-primary); font-size: 1.2rem; font-weight: 800;">#{{ $compra->numero_folio }}</strong>
+                    </div>
+                    <div class="text-center px-3">
+                        <small style="color: var(--ms-text-subtle); font-size: 0.7rem; text-transform: uppercase; font-weight: 700; display: block;">Productos</small>
+                        <strong style="color: var(--ms-text-main); font-size: 1.2rem; font-weight: 800;">{{ count($items) }}</strong>
                     </div>
                 </div>
-                <div class="text-end">
-                    <small class="text-muted d-block">Total</small>
-                    <h4 class="mb-0 text-primary">Bs. {{ number_format($compra->efectivo + $compra->credito, 2) }}</h4>
+
+                <div class="d-flex align-items-center gap-2">
+                    @if(count($items) > 0)
+                        <button type="button" wire:click="iniciarCompletarCompra" class="pos-pay-button" title="Completar compra (Ctrl+Enter)">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>Bs. {{ number_format($this->total(), 2) }}</span>
+                        </button>
+                    @else
+                        <button type="button" disabled class="pos-pay-button">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>Bs. 0.00</span>
+                        </button>
+                    @endif
+
+                    <button type="button"
+                        wire:click="cancelarCompra"
+                        class="pos-action-btn btn-cancel"
+                        title="Cancelar compra">
+                        <i class="fa-solid fa-ban"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- Barra inferior fija para móvil -->
-    <div class="mobile-bottom-bar d-md-none fixed-bottom bg-white shadow-lg" style="z-index: 1040; border-top: 1px solid rgba(0,0,0,0.1); padding: 8px;">
-        <div class="d-flex justify-content-between align-items-center gap-2" style="height: 50px;">
-            <!-- Botón Cancelar -->
-            <button wire:click="cancelarCompra" class="btn btn-outline-danger h-100" style="flex: 0 0 60px; padding: 4px;">
-                <i class="fa-solid fa-times d-block" style="font-size: 0.9rem;"></i>
-                <small style="font-size: 0.65rem;">Cancelar</small>
-            </button>
+    <!-- Barra inferior fija para móvil estilo FADI: [Cancelar] [Carrito] [Pagar] -->
+    <div class="pos-mobile-action-bar">
+        <button type="button"
+            wire:click="cancelarCompra"
+            class="pos-mobile-action-btn btn-cancel"
+            title="Cancelar Compra">
+            <i class="fa-solid fa-ban" style="font-size: 1.15rem;"></i>
+        </button>
 
-            <!-- Botón Carrito -->
-            <button @click="mostrarCarritoMovil = !mostrarCarritoMovil" class="btn btn-outline-secondary position-relative h-100" style="flex: 0 0 60px; padding: 4px; border-color: {{ getThemeColor() }}; color: {{ getThemeColor() }};">
-                <i class="fa-solid fa-shopping-cart d-block" style="font-size: 0.9rem;"></i>
-                <small style="font-size: 0.65rem;" x-text="mostrarCarritoMovil ? 'Buscador' : 'Carrito'"></small>
-                @if(count($items) > 0)
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                        {{ count($items) }}
-                    </span>
-                @endif
-            </button>
-
-            <!-- Botón Pagar -->
+        <button type="button"
+            @click="mostrarCarritoMovil = !mostrarCarritoMovil"
+            class="pos-mobile-action-btn btn-cart"
+            :class="{ 'active': mostrarCarritoMovil }"
+            :title="mostrarCarritoMovil ? 'Ver Catálogo' : 'Ver Carrito'">
+            <i class="fa-solid" :class="mostrarCarritoMovil ? 'fa-boxes-stacked' : 'fa-cart-shopping'" style="font-size: 1.15rem;"></i>
             @if(count($items) > 0)
-                <button wire:click="iniciarCompletarCompra" class="btn btn-success flex-fill h-100 d-flex align-items-center justify-content-center" style="padding: 4px;">
-                    <i class="fa-solid fa-check me-2" style="font-size: 1.2rem;"></i>
-                    <strong style="font-size: 1.2rem;">Bs {{ number_format($this->total(), 2) }}</strong>
-                </button>
-            @else
-                <button disabled class="btn btn-secondary flex-fill h-100 d-flex align-items-center justify-content-center opacity-50" style="padding: 4px;">
-                    <i class="fa-solid fa-check me-2" style="font-size: 1.2rem;"></i>
-                    <strong style="font-size: 1.2rem;">Bs 0.00</strong>
-                </button>
+                <span class="cart-badge">{{ count($items) }}</span>
             @endif
-        </div>
+        </button>
+
+        @if(count($items) > 0)
+            <button type="button" wire:click="iniciarCompletarCompra" class="pos-mobile-pay-btn" title="Completar Compra">
+                <i class="fa-solid fa-cash-register"></i>
+                <span>Bs. {{ number_format($this->total(), 2) }}</span>
+            </button>
+        @else
+            <button type="button" disabled class="pos-mobile-pay-btn">
+                <i class="fa-solid fa-cash-register"></i>
+                <span>Bs. 0.00</span>
+            </button>
+        @endif
     </div>
 
     @script
         <script>
-            // Hover effect para resultados de búsqueda
-            document.addEventListener('DOMContentLoaded', function() {
-                const style = document.createElement('style');
-                style.textContent = `
-                    .producto-result:hover {
-                        transform: translateX(3px);
-                        transition: all 0.2s;
-                        background-color: #f8f9fa !important;
-                    }
-                `;
-                document.head.appendChild(style);
-            });
-
-            // Devolver foco al buscador después de agregar producto
+            // Devolver foco al buscador global del header después de agregar producto (solo escritorio)
             $wire.on('focusBuscador', () => {
                 setTimeout(() => {
-                    const buscador = document.getElementById('buscadorCompra');
+                    if (window.innerWidth < 992 || document.documentElement.classList.contains('ms-forced-portrait')) return;
+                    if (document.querySelector('.modal.show, .swal2-container')) return;
+                    const buscador = document.getElementById('buscar');
                     if (buscador) {
                         buscador.focus();
+                        buscador.select();
                     }
-                }, 100);
+                }, 80);
             });
 
             // Modal para sumar cantidad con SweetAlert

@@ -237,7 +237,7 @@
             return true;
         }
         // Si hay modales, overlays, SweetAlert o menús abiertos
-        if (document.querySelector('.modal.show, .swal2-container, .cu-overlay, .profile-sidebar.active, .ms-date-popover.show')) {
+        if (document.querySelector('.modal.show, .swal2-container, .profile-sidebar.active, .ms-date-popover.show')) {
             return true;
         }
         // Si el usuario ya está editando otro campo
@@ -451,7 +451,7 @@
 
         const shouldIgnoreTarget = (target) => {
             if (!target || !target.closest) return true;
-            if (document.querySelector('.modal.show, .swal2-container, .cu-overlay, .profile-sidebar.active, .ms-sidebar-dock.mobile-open')) {
+            if (document.querySelector('.modal.show, .swal2-container, .profile-sidebar.active, .ms-sidebar-dock.mobile-open')) {
                 return true;
             }
             if (target.closest('input, textarea, select, button, [contenteditable="true"], .table-responsive, .overflow-auto, .slick-slider, .no-swipe, .ms-date-popover, .ms-mobile-nav')) {
@@ -536,23 +536,8 @@
     }
 
     /* ========================================================================
-       9. ATAJOS GLOBALES DE TECLADO (/, F2, ?, Alt+O, F10)
+       9. ATAJOS GLOBALES DE TECLADO (/, ?, Alt+O, F10)
        ======================================================================== */
-    let _lastCuDispatchAt = 0;
-
-    function msAbrirCambiarUsuario() {
-        if (!CONFIG.canSwitchUser) return;
-        const now = Date.now();
-        if (now - _lastCuDispatchAt < 500) return;
-        if (document.querySelector('.cu-overlay')) return;
-        _lastCuDispatchAt = now;
-        if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
-            window.Livewire.dispatch('openCambiarUsuario');
-        }
-    }
-
-    window.msAbrirCambiarUsuario = msAbrirCambiarUsuario;
-
     function initGlobalShortcuts() {
         if (window.__msGlobalShortcutsBound) return;
         window.__msGlobalShortcutsBound = true;
@@ -562,14 +547,6 @@
 
             const active = document.activeElement;
             const inEditable = active && active.matches('input, textarea, select, [contenteditable="true"]');
-
-            // F2 (solo administradores, sin modificadores y fuera de inputs editables): abrir cambio rápido de usuario
-            if (e.key === 'F2' && CONFIG.canSwitchUser && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
-                if (document.querySelector('.modal.show, .swal2-container, .cu-overlay')) return;
-                e.preventDefault();
-                msAbrirCambiarUsuario();
-                return;
-            }
 
             // / (cuando no se escribe en un input): enfocar buscador
             if (e.key === '/' && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {

@@ -136,6 +136,8 @@ class Venta extends Component
                 'nombre' => $item->producto->nombre ?? 'Producto',
                 'imagen' => $item->producto->photo_url ?? null,
                 'medida' => $item->producto->medida ?? 'u',
+                'stock' => (int) ($item->producto->stock ?? 0),
+                'control' => (bool) ($item->producto->control ?? true),
                 'cantidad_por_medida' => $cantidadPorMedida,
                 'enteros' => $enteros,
                 'unidades' => $unidades,
@@ -268,7 +270,7 @@ class Venta extends Component
     #[On('global-search')]
     public function onGlobalSearch(string $query = ''): void
     {
-        if ((string) $this->buscar === $query) {
+        if ((string) $this->buscar === $query && strlen(trim($query)) < 2) {
             return;
         }
         $this->buscar = $query;
@@ -294,6 +296,9 @@ class Venta extends Component
                 $this->items[$indexExistente]['unidades'] += 1;
                 $this->actualizarItem($indexExistente);
             }
+            $this->buscar = '';
+            $this->productosEncontrados = [];
+            $this->dispatch('clear-global-search');
             $this->dispatch('focusBuscador');
             $this->dispatch('actualizar-badge-venta');
             return;
@@ -325,6 +330,8 @@ class Venta extends Component
                 'nombre'            => $producto->nombre,
                 'imagen'            => $producto->photo_url,
                 'medida'            => 'u',
+                'stock'             => (int) ($producto->stock ?? 0),
+                'control'           => (bool) ($producto->control ?? true),
                 'cantidad_por_medida' => 1,
                 'enteros'           => 0,
                 'unidades'          => 1,
@@ -332,6 +339,9 @@ class Venta extends Component
                 'subtotal'          => $subtotalInicial,
             ];
 
+            $this->buscar = '';
+            $this->productosEncontrados = [];
+            $this->dispatch('clear-global-search');
             $this->dispatch('focusBuscador');
             $this->dispatch('actualizar-badge-venta');
             return;
@@ -363,6 +373,8 @@ class Venta extends Component
                 'nombre' => $producto->nombre,
                 'imagen' => $producto->photo_url,
                 'medida' => $producto->medida ?? 'u',
+                'stock' => (int) ($producto->stock ?? 0),
+                'control' => (bool) ($producto->control ?? true),
                 'cantidad_por_medida' => $cantidadPorMedida,
                 'enteros' => $entrerosInicial,
                 'unidades' => $unidadesInicial,
@@ -370,6 +382,9 @@ class Venta extends Component
                 'subtotal' => $subtotalInicial,
             ];
 
+            $this->buscar = '';
+            $this->productosEncontrados = [];
+            $this->dispatch('clear-global-search');
             $this->dispatch('focusBuscador');
             $this->dispatch('actualizar-badge-venta');
             return;
@@ -441,6 +456,8 @@ class Venta extends Component
             'nombre' => $producto->nombre,
             'imagen' => $producto->photo_url,
             'medida' => $producto->medida ?? 'u',
+            'stock' => (int) ($producto->stock ?? 0),
+            'control' => (bool) ($producto->control ?? true),
             'cantidad_por_medida' => $cantidadPorMedida,
             'enteros' => $entrerosInicial,
             'unidades' => $unidadesInicial,
@@ -448,7 +465,11 @@ class Venta extends Component
             'subtotal' => $subtotalInicial,
         ];
 
-        // Devolver el foco al buscador
+        $this->buscar = '';
+        $this->productosEncontrados = [];
+        $this->dispatch('clear-global-search');
+
+        // Devolver el foco al buscador global del header
         $this->dispatch('focusBuscador');
 
         // Emitir evento al navegador para actualizar badge

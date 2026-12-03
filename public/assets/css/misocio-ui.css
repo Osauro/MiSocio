@@ -411,20 +411,6 @@ html[data-theme="dark"] .profile-sidebar-footer {
     border-top-color: var(--ms-card-border) !important;
 }
 
-html[data-theme="dark"] .cu-content {
-    background: var(--ms-surface) !important;
-    color: var(--ms-text-main) !important;
-    border: 1px solid var(--ms-card-border);
-}
-
-html[data-theme="dark"] .cu-header {
-    border-bottom-color: var(--ms-divider) !important;
-}
-
-html[data-theme="dark"] .cu-header h3 {
-    color: var(--ms-text-main) !important;
-}
-
 /* ==========================================================================
    3. APP SHELL & STICKY GLASSMORPHIC TOPBAR
    ========================================================================== */
@@ -1985,4 +1971,585 @@ html.ms-forced-portrait .ms-topbar-center {
 
 html.ms-forced-portrait .ms-topbar-date-label {
     display: none;
+}
+
+/* ==========================================================================
+   10. PANTALLAS POS TRANSACCIONALES ESTILO FADI (VENTA, COMPRA, PRÉSTAMO)
+   ========================================================================== */
+.ms-pos-screen {
+    padding: 4px 2px 0 2px;
+}
+
+.pos-items-scroll {
+    height: calc(100vh - 146px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ms-card-border) transparent;
+}
+
+.pos-items-scroll::-webkit-scrollbar,
+.pos-catalog-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.pos-items-scroll::-webkit-scrollbar-thumb,
+.pos-catalog-scroll::-webkit-scrollbar-thumb {
+    background: var(--ms-card-border);
+    border-radius: 4px;
+}
+
+.pos-cart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    text-align: center;
+    color: var(--ms-text-muted);
+    background: var(--ms-surface);
+    border: 2px dashed var(--ms-card-border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.pos-cart-empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--ms-primary-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.85rem;
+    color: var(--ms-primary);
+    margin-bottom: 14px;
+}
+
+/* Tarjeta de ítem en carrito POS */
+.pos-cart-item-card {
+    background: var(--ms-surface) !important;
+    border: 1px solid var(--ms-card-border) !important;
+    border-radius: 12px !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    box-shadow: var(--ms-shadow-sm);
+}
+
+.pos-cart-item-card:hover {
+    border-color: var(--ms-primary) !important;
+    box-shadow: var(--ms-shadow-md);
+    transform: translateY(-1px);
+}
+
+.pos-cart-item-card .form-control-sm {
+    background: var(--ms-surface-elevated) !important;
+    border: 1px solid var(--ms-input-border) !important;
+    color: var(--ms-text-main) !important;
+    border-radius: 7px !important;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.2rem;
+    height: 30px;
+}
+
+.pos-cart-item-card .form-control-sm:focus {
+    border-color: var(--ms-primary) !important;
+    box-shadow: 0 0 0 2px var(--ms-primary-glow) !important;
+}
+
+.pos-cart-item-grid {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    min-height: 90px;
+}
+
+.pos-cart-item-media {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    width: 82px;
+    flex-shrink: 0;
+}
+
+.pos-cart-item-img-box {
+    width: 100%;
+    height: 62px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pos-cart-item-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 2px;
+}
+
+.pos-cart-item-stock-box {
+    width: 100%;
+    height: 24px;
+    font-size: 0.70rem;
+    font-weight: 800;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
+
+.pos-cart-item-inputs {
+    flex-grow: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Panel derecho de catálogo / resultados POS */
+.pos-catalog-card {
+    background: var(--ms-surface) !important;
+    border: 1px solid var(--ms-card-border) !important;
+    border-radius: 14px !important;
+    padding: 12px;
+    height: calc(100vh - 146px);
+    max-height: calc(100vh - 146px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ms-shadow-sm);
+}
+
+.pos-catalog-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.pos-product-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pos-product-item:hover {
+    background: var(--ms-surface-hover);
+    border-color: var(--ms-primary);
+    transform: translateX(2px);
+}
+
+.pos-product-item:focus,
+.pos-product-item:focus-visible {
+    outline: none;
+    border-color: var(--ms-primary) !important;
+    box-shadow: 0 0 0 3px var(--ms-primary-glow);
+    background: var(--ms-surface-hover);
+}
+
+.pos-product-item.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--ms-surface) !important;
+}
+
+.pos-product-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface);
+    flex-shrink: 0;
+}
+
+.pos-product-name {
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--ms-text-main);
+    line-height: 1.2;
+    margin-bottom: 2px;
+    word-break: break-word;
+}
+
+.pos-product-add-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px var(--ms-primary-glow);
+    flex-shrink: 0;
+}
+
+/* Barra inferior fija de checkout (Escritorio) */
+.pos-checkout-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1035;
+    background: var(--ms-surface) !important;
+    border-top: 1px solid var(--ms-card-border) !important;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+    padding: 10px 22px;
+    transition: background-color 0.2s ease, left 0.22s ease;
+}
+
+@media (min-width: 992px) {
+    html:not(.ms-forced-portrait) .pos-checkout-bar {
+        left: 68px;
+    }
+    html:not(.ms-forced-portrait) .ms-content-wrapper:has(.ms-pos-screen) {
+        overflow: hidden;
+        padding: 8px 14px 0 14px;
+    }
+}
+
+.pos-pay-button {
+    height: 44px;
+    padding: 0 28px;
+    min-width: 170px;
+    border-radius: 11px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+    background: var(--ms-primary-gradient) !important;
+    color: #ffffff !important;
+    border: none;
+    box-shadow: 0 4px 14px var(--ms-primary-glow);
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pos-pay-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--ms-primary-glow);
+}
+
+.pos-pay-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.pos-action-btn {
+    height: 44px;
+    width: 44px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-main);
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.pos-action-btn:hover {
+    background: var(--ms-surface-hover);
+    transform: translateY(-1px);
+}
+
+.pos-action-btn.btn-cancel {
+    color: var(--ms-danger);
+    border-color: var(--ms-danger-border);
+    background: var(--ms-danger-bg);
+}
+
+.pos-action-btn.btn-cancel:hover {
+    background: var(--ms-danger);
+    color: #ffffff;
+    border-color: var(--ms-danger);
+}
+
+/* Barra inferior fija para móvil POS: [Cancelar] [Carrito] [Pagar] */
+.pos-mobile-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 62px;
+    padding: 8px 12px;
+    background: var(--ms-surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--ms-card-border);
+    z-index: 1045;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+body.keyboard-open .pos-mobile-action-bar {
+    display: none !important;
+}
+
+.pos-mobile-action-btn {
+    width: 48px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+    flex-shrink: 0;
+}
+
+.pos-mobile-action-btn:active {
+    transform: scale(0.92);
+}
+
+.pos-mobile-action-btn.btn-cancel {
+    border-color: var(--ms-danger-border);
+    color: var(--ms-danger);
+    background: var(--ms-danger-bg);
+}
+
+.pos-mobile-action-btn.btn-cart {
+    border-color: var(--ms-primary);
+    color: var(--ms-primary);
+    background: var(--ms-primary-soft);
+}
+
+.pos-mobile-action-btn.btn-cart.active {
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+}
+
+.pos-mobile-action-btn .cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--ms-danger);
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    border-radius: 10px;
+    padding: 2px 5px;
+    line-height: 1;
+    border: 2px solid var(--ms-surface);
+}
+
+.pos-mobile-pay-btn {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.12rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px var(--ms-primary-glow);
+    cursor: pointer;
+    padding: 0 12px;
+    transition: transform 0.12s ease;
+}
+
+.pos-mobile-pay-btn:disabled {
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-muted);
+    border: 1px solid var(--ms-card-border);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.pos-mobile-pay-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+@media (max-width: 767.98px) {
+    .pos-items-col,
+    .pos-catalog-col {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    .pos-items-col.d-none,
+    .pos-catalog-col.d-none {
+        display: none !important;
+    }
+    .pos-items-col:not(.d-none),
+    .pos-catalog-col:not(.d-none) {
+        display: block !important;
+    }
+    .pos-checkout-bar,
+    .pos-desktop-spacer {
+        display: none !important;
+    }
+    .pos-mobile-action-bar {
+        display: flex !important;
+    }
+    .pos-catalog-card,
+    .pos-items-scroll {
+        height: calc(100vh - 132px) !important;
+        max-height: calc(100vh - 132px) !important;
+    }
+}
+
+html.ms-forced-portrait .pos-items-col,
+html.ms-forced-portrait .pos-catalog-col {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+html.ms-forced-portrait .pos-items-col.d-none,
+html.ms-forced-portrait .pos-catalog-col.d-none {
+    display: none !important;
+}
+
+html.ms-forced-portrait .pos-items-col:not(.d-none),
+html.ms-forced-portrait .pos-catalog-col:not(.d-none) {
+    display: block !important;
+}
+
+html.ms-forced-portrait .pos-checkout-bar,
+html.ms-forced-portrait .pos-desktop-spacer {
+    display: none !important;
+}
+
+html.ms-forced-portrait .pos-mobile-action-bar {
+    display: flex !important;
+}
+
+html.ms-forced-portrait .pos-catalog-card,
+html.ms-forced-portrait .pos-items-scroll {
+    height: calc(100vh - 132px) !important;
+    max-height: calc(100vh - 132px) !important;
+}
+
+@media (min-width: 768px) {
+    html:not(.ms-forced-portrait) .pos-items-col,
+    html:not(.ms-forced-portrait) .pos-catalog-col {
+        display: block !important;
+    }
+    html:not(.ms-forced-portrait) .pos-checkout-bar {
+        display: block !important;
+    }
+    html:not(.ms-forced-portrait) .pos-mobile-action-bar {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   11. PESTAÑAS SEGMENTADAS DE CONFIGURACIÓN (A ANCHO COMPLETO)
+   ========================================================================== */
+.ms-config-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 12px;
+    box-shadow: var(--ms-shadow-sm);
+    margin-bottom: 14px;
+}
+
+@media (min-width: 768px) {
+    html:not(.ms-forced-portrait) .ms-config-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+}
+
+.ms-config-tab {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    min-width: 0;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ms-text-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    html:not(.ms-forced-portrait) .ms-config-tab {
+        flex-direction: row;
+        gap: 7px;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+}
+
+.ms-config-tab i {
+    font-size: 1.05rem;
+}
+
+@media (min-width: 768px) {
+    html:not(.ms-forced-portrait) .ms-config-tab i {
+        font-size: 0.92rem;
+    }
+}
+
+.ms-config-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ms-config-tab:hover:not(.active) {
+    background: var(--ms-surface-hover);
+    color: var(--ms-text-main);
+}
+
+.ms-config-tab.active {
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    box-shadow: 0 3px 10px var(--ms-primary-glow);
 }

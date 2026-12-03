@@ -24,12 +24,6 @@
                         <span>Enfocar buscador global</span>
                         <span class="ms-kbd">/</span>
                     </div>
-                    @if(canManageTenant())
-                    <div class="ms-shortcut-item">
-                        <span>Cambio rápido de usuario</span>
-                        <span class="ms-kbd">F2</span>
-                    </div>
-                    @endif
                     <div class="ms-shortcut-item">
                         <span>Alternar vista Auto / Retrato / Paisaje</span>
                         <div class="d-flex gap-1"><span class="ms-kbd">Alt</span><span class="ms-kbd">O</span></div>

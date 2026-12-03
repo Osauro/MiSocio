@@ -98,6 +98,9 @@ class Prestamo extends Component
                 'imagen' => $item->producto->photo_url ?? null,
                 'medida' => $item->producto->medida ?? 'u',
                 'cantidad_por_medida' => 1,
+                'stock_empaque' => (int) ($item->producto->cantidad ?? 1),
+                'stock' => (int) ($item->producto->stock ?? 0),
+                'control' => (bool) ($item->producto->control ?? false),
                 'enteros' => 0,
                 'unidades' => $item->cantidad,
                 'precio' => $item->precio,
@@ -279,7 +282,7 @@ class Prestamo extends Component
     #[On('global-search')]
     public function onGlobalSearch(string $query = ''): void
     {
-        if ((string) $this->buscar === $query) {
+        if ((string) $this->buscar === $query && strlen(trim($query)) < 2) {
             return;
         }
         $this->buscar = $query;
@@ -338,6 +341,9 @@ class Prestamo extends Component
             'imagen' => $producto->photo_url,
             'medida' => $producto->medida ?? 'u',
             'cantidad_por_medida' => 1,
+            'stock_empaque' => (int) ($producto->cantidad ?? 1),
+            'stock' => (int) ($producto->stock ?? 0),
+            'control' => (bool) ($producto->control ?? false),
             'enteros' => 0,
             'unidades' => 1,
             'precio' => $precioVenta,
@@ -346,6 +352,7 @@ class Prestamo extends Component
 
         $this->buscar = '';
         $this->cargarProductosCategoria();
+        $this->dispatch('clear-global-search');
 
         // Devolver el foco al buscador
         $this->dispatch('focusBuscador');

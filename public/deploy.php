@@ -1,5 +1,6 @@
 <?php
 
+date_default_timezone_set('America/La_Paz');
 header('Content-Type: text/plain; charset=utf-8');
 @set_time_limit(0);
 if (function_exists('ob_implicit_flush')) {
@@ -376,6 +377,8 @@ if ($isMiSocio) {
         'APP_LOCALE'          => 'es',
         'APP_FALLBACK_LOCALE' => 'es',
         'APP_FAKER_LOCALE'    => 'es_ES',
+        'APP_TIMEZONE'        => 'America/La_Paz',
+        'DB_TIMEZONE'         => '-04:00',
 
         // Drivers óptimos para cPanel / hosting compartido
         'FILESYSTEM_DISK'      => 'local',
@@ -423,6 +426,8 @@ if ($isMiSocio) {
         'APP_LOCALE'          => 'es',
         'APP_FALLBACK_LOCALE' => 'es',
         'APP_FAKER_LOCALE'    => 'es_ES',
+        'APP_TIMEZONE'        => 'America/La_Paz',
+        'DB_TIMEZONE'         => '-04:00',
 
         'SESSION_DRIVER'       => 'file',
         'SESSION_LIFETIME'     => '480',

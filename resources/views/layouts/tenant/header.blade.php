@@ -100,40 +100,58 @@
              },
 
              init() {
-                 window.addEventListener('sync-global-dates', (e) => {
-                     const d = e.detail?.desde ?? e.detail?.[0]?.desde ?? '';
-                     const h = e.detail?.hasta ?? e.detail?.[0]?.hasta ?? '';
-                     this.desde = d || '';
-                     this.hasta = h || '';
+                 const applyDates = (p) => {
+                     this.desde = p?.desde || '';
+                     this.hasta = p?.hasta || '';
                      this.tempDesde = this.desde;
                      this.tempHasta = this.hasta;
                      this.hasDateFilter = Boolean(this.desde && this.hasta);
                      if (!this.hasDateFilter) this.preset = 'todo';
+                 };
+                 window.addEventListener('sync-global-dates', (e) => {
+                     applyDates(Array.isArray(e.detail) ? (e.detail[0] || {}) : (e.detail || {}));
                  });
-                 document.addEventListener('livewire:init', () => {
+                 window.addEventListener('clear-global-search', () => {
+                     this.query = '';
+                 });
+                 const bindLivewire = () => {
+                     if (!window.Livewire) return;
                      Livewire.on('sync-global-dates', (data) => {
-                         const p = Array.isArray(data) ? (data[0] || {}) : (data || {});
-                         this.desde = p.desde || '';
-                         this.hasta = p.hasta || '';
-                         this.tempDesde = this.desde;
-                         this.tempHasta = this.hasta;
-                         this.hasDateFilter = Boolean(this.desde && this.hasta);
-                         if (!this.hasDateFilter) this.preset = 'todo';
+                         applyDates(Array.isArray(data) ? (data[0] || {}) : (data || {}));
                      });
                      Livewire.on('clear-global-search', () => {
                          this.query = '';
                      });
-                 });
+                 };
+                 if (window.Livewire) {
+                     bindLivewire();
+                 } else {
+                     document.addEventListener('livewire:init', bindLivewire, { once: true });
+                 }
              },
 
              onSearchInput() {
                  clearTimeout(this.debounceTimer);
                  const val = this.query;
+                 if (val.length > 0) {
+                     window.dispatchEvent(new CustomEvent('hide-mobile-cart'));
+                 }
                  this.debounceTimer = setTimeout(() => {
                      if (window.Livewire) {
                          Livewire.dispatch('global-search', { query: val });
                      }
-                 }, 240);
+                 }, 200);
+             },
+
+             onSearchEnter() {
+                 clearTimeout(this.debounceTimer);
+                 const val = this.query;
+                 if (val.length > 0) {
+                     window.dispatchEvent(new CustomEvent('hide-mobile-cart'));
+                 }
+                 if (window.Livewire) {
+                     Livewire.dispatch('global-search', { query: val });
+                 }
              },
 
              clearSearch() {
@@ -213,7 +231,12 @@
                    placeholder="{{ $searchPlaceholder }}"
                    x-model="query"
                    @input="onSearchInput()"
+                   @focus="if (query.length > 0) window.dispatchEvent(new CustomEvent('hide-mobile-cart'))"
+                   @keydown.enter.prevent="onSearchEnter()"
                    @keydown.escape="if (query) { clearSearch(); } else { $el.blur(); }"
+                   @if(in_array($routeName, ['venta', 'compra', 'prestamo'], true))
+                   x-init="$nextTick(() => { if (window.innerWidth >= 992 && !document.documentElement.classList.contains('ms-forced-portrait')) { $el.focus(); } })"
+                   @endif
                    autocomplete="off">
 
             <button type="button"
@@ -356,14 +379,6 @@
                     <i class="fa-solid fa-store fa-fw text-primary"></i>
                     <span>Cambiar Tienda</span>
                 </button>
-
-                @if(canManageTenant())
-                <button type="button" class="dropdown-item d-flex align-items-center justify-content-between py-2"
-                        onclick="msCloseUserDropdown(this); window.msAbrirCambiarUsuario ? window.msAbrirCambiarUsuario() : Livewire.dispatch('openCambiarUsuario')">
-                    <span><i class="fa-solid fa-users-gear fa-fw text-primary me-2"></i>Cambiar Usuario</span>
-                    <span class="ms-kbd">F2</span>
-                </button>
-                @endif
 
                 @if(Auth::user()->isSuperAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="dropdown-item d-flex align-items-center gap-2 py-2">

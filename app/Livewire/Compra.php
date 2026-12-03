@@ -130,6 +130,8 @@ class Compra extends Component
                 'imagen' => $item->producto->photo_url,
                 'medida' => $item->producto->medida ?? 'u',
                 'cantidad_por_medida' => $cantidadPorMedida,
+                'stock' => (int) ($item->producto->stock ?? 0),
+                'control' => (bool) ($item->producto->control ?? true),
                 'enteros' => $enteros,
                 'unidades' => $unidades,
                 'precio' => $item->precio,
@@ -192,7 +194,7 @@ class Compra extends Component
     #[On('global-search')]
     public function onGlobalSearch(string $query = ''): void
     {
-        if ((string) $this->buscar === $query) {
+        if ((string) $this->buscar === $query && strlen(trim($query)) < 2) {
             return;
         }
         $this->buscar = $query;
@@ -234,6 +236,8 @@ class Compra extends Component
             'imagen' => $producto->photo_url,
             'medida' => $producto->medida ?? 'u',
             'cantidad_por_medida' => $producto->cantidad ?? 1,
+            'stock' => (int) ($producto->stock ?? 0),
+            'control' => (bool) ($producto->control ?? true),
             'enteros' => 0,
             'unidades' => 0,
             'precio' => $precioCompra,

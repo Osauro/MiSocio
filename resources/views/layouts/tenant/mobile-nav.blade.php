@@ -313,12 +313,6 @@
                             onclick="this.blur(); Livewire.dispatch('openTenantSelector')">
                         <i class="fa-solid fa-store me-1"></i>Tienda
                     </button>
-                    @if(canManageTenant())
-                    <button type="button" class="btn btn-sm ms-modal-neutral-btn flex-fill" data-bs-dismiss="modal"
-                            onclick="this.blur(); window.msAbrirCambiarUsuario ? window.msAbrirCambiarUsuario() : Livewire.dispatch('openCambiarUsuario')">
-                        <i class="fa-solid fa-users me-1"></i>Usuario
-                    </button>
-                    @endif
                     <button type="button" class="btn btn-sm btn-outline-danger flex-fill" data-bs-dismiss="modal"
                             onclick="this.blur(); window.misocioConfirm({ title: '¿Cerrar sesión?', text: 'Saldrás de tu cuenta actual en MiSocio.', confirmButtonText: 'Sí, salir' }, () => document.getElementById('ms-logout-form').submit())">
                         <i class="fa-solid fa-power-off me-1"></i>Salir

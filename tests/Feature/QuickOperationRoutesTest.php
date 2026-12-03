@@ -110,4 +110,60 @@ class QuickOperationRoutesTest extends TestCase
         $this->assertNotNull($prestamo);
         $resp->assertRedirect(route('prestamo', ['prestamoId' => $prestamo->id]));
     }
+
+    public function test_pos_screens_render_fadi_layout_with_global_header_search_and_la_paz_timezone(): void
+    {
+        $this->assertSame('America/La_Paz', config('app.timezone'));
+        $this->assertSame('America/La_Paz', date_default_timezone_get());
+        $this->assertSame('-04:00', now()->format('P'));
+
+        [$tenant, $admin] = $this->createUserInTenant('tenant', [
+            'ventas_enabled' => true,
+            'compras_enabled' => true,
+            'prestamos_enabled' => true,
+        ]);
+
+        // Crear y renderizar Venta POS
+        $this->actingAs($admin)->withSession(['current_tenant_id' => $tenant->id])->get(route('ventas.crear'));
+        $venta = Venta::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+
+        $ventaResp = $this->actingAs($admin)
+            ->withSession(['current_tenant_id' => $tenant->id])
+            ->get(route('venta', ['ventaId' => $venta->id]));
+        $ventaResp->assertOk()
+            ->assertSee('id="buscar"', false)
+            ->assertSee('ms-pos-screen', false)
+            ->assertSee('pos-checkout-bar', false)
+            ->assertSee('pos-mobile-action-bar', false)
+            ->assertDontSee('buscadorVenta', false);
+
+        // Crear y renderizar Compra POS
+        $this->actingAs($admin)->withSession(['current_tenant_id' => $tenant->id])->get(route('compras.crear'));
+        $compra = Compra::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+
+        $compraResp = $this->actingAs($admin)
+            ->withSession(['current_tenant_id' => $tenant->id])
+            ->get(route('compra', ['compraId' => $compra->id]));
+        $compraResp->assertOk()
+            ->assertSee('id="buscar"', false)
+            ->assertSee('ms-pos-screen', false)
+            ->assertSee('pos-checkout-bar', false)
+            ->assertSee('pos-mobile-action-bar', false)
+            ->assertDontSee('buscadorCompra', false);
+
+        // Crear y renderizar Préstamo POS
+        $this->actingAs($admin)->withSession(['current_tenant_id' => $tenant->id])->get(route('prestamos.crear'));
+        $prestamo = Prestamo::withoutGlobalScopes()->where('tenant_id', $tenant->id)->firstOrFail();
+
+        $prestamoResp = $this->actingAs($admin)
+            ->withSession(['current_tenant_id' => $tenant->id])
+            ->get(route('prestamo', ['prestamoId' => $prestamo->id]));
+        $prestamoResp->assertOk()
+            ->assertSee('id="buscar"', false)
+            ->assertSee('ms-pos-screen', false)
+            ->assertSee('pos-checkout-bar', false)
+            ->assertSee('pos-mobile-action-bar', false)
+            ->assertSee('Pon el precio en 0 para préstamos sin garantía', false)
+            ->assertDontSee('buscadorPrestamo', false);
+    }
 }

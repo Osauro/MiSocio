@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\CambiarUsuario;
 use App\Livewire\Config as ConfigComponent;
 use App\Livewire\TenantSelector;
 use App\Models\Compra;
@@ -190,21 +189,6 @@ class DsPrinterServiceTest extends TestCase
         $this->assertTrue($saved->impresion_auto_venta);
     }
 
-    public function test_cambiar_usuario_stays_closed_and_has_no_inline_script_inside_root(): void
-    {
-        $component = Livewire::test(CambiarUsuario::class)
-            ->assertSet('showOverlay', false)
-            ->assertDontSee('class="cu-overlay"', false)
-            ->assertDontSee("addEventListener('keydown'", false);
-
-        $component->dispatch('openCambiarUsuario')
-            ->assertSet('showOverlay', true)
-            ->assertSee('Cambiar de Usuario')
-            ->call('close')
-            ->assertSet('showOverlay', false)
-            ->assertDontSee('Cambiar de Usuario');
-    }
-
     public function test_config_page_renders_ds_printer_tab_and_mobile_header_structure(): void
     {
         $response = $this->actingAs($this->admin)
@@ -213,6 +197,9 @@ class DsPrinterServiceTest extends TestCase
             ->get(route('config'));
 
         $response->assertOk();
+        $response->assertSee('ms-action-bar', false);
+        $response->assertSee('ms-config-tabs', false);
+        $response->assertDontSee('starter-main', false);
         $response->assertSee('DS Printer');
         $response->assertSee('UniversalJob v3');
         $response->assertSee('window.lanzarDsPrintUri', false);
@@ -220,72 +207,29 @@ class DsPrinterServiceTest extends TestCase
         $response->assertDontSee('/api/print/universal', false);
     }
 
-    public function test_cambiar_usuario_is_restricted_to_admins_and_one_way_into_operator(): void
+    public function test_cambiar_usuario_is_completely_removed_for_admins_and_operators(): void
     {
+        $this->assertFalse(class_exists('App\\Livewire\\CambiarUsuario'));
+
         $operador = User::factory()->create(['name' => 'Cajero Prueba']);
         $operador->tenants()->attach($this->tenant->id, [
             'role'      => 'user',
             'is_active' => true,
         ]);
 
-        // Usuario de otro tenant (no debe poder ser alcanzado por el admin de este tenant)
-        $otroTenant = Tenant::create([
-            'name'      => 'Otra Tienda',
-            'slug'      => 'otra-tienda-' . uniqid(),
-            'is_active' => true,
-        ]);
-        $usuarioAjeno = User::factory()->create(['name' => 'Externo']);
-        $usuarioAjeno->tenants()->attach($otroTenant->id, [
-            'role'      => 'user',
-            'is_active' => true,
-        ]);
+        // Ni admin ni operador ven opciones, atajos ni componente de cambio de usuario
+        foreach ([$this->admin, $operador] as $usuario) {
+            $resp = $this->actingAs($usuario)
+                ->withSession(['current_tenant_id' => $this->tenant->id])
+                ->get(route('ventas'));
 
-        // 1. Como operador/cajero: NO puede ver el UI ni abrir ni ejecutar cambiarA()
-        $this->actingAs($operador);
-        session(['current_tenant_id' => $this->tenant->id]);
-
-        $ventasResp = $this->withSession(['current_tenant_id' => $this->tenant->id])
-            ->get(route('ventas'));
-        $ventasResp->assertOk();
-        $ventasResp->assertDontSee('Cambiar Usuario');
-        $ventasResp->assertDontSee('openCambiarUsuario');
-        $ventasResp->assertSee('"canSwitchUser":false', false);
-
-        Livewire::test(CambiarUsuario::class)
-            ->dispatch('openCambiarUsuario')
-            ->assertSet('showOverlay', false)
-            ->call('cambiarA', $this->admin->id)
-            ->assertSet('showOverlay', false);
-
-        $this->assertSame($operador->id, auth()->id());
-
-        // 2. Como admin: SÍ puede abrir, NO puede cambiar a usuario de otro tenant, SÍ puede cambiar a su operador
-        $this->actingAs($this->admin);
-        session(['current_tenant_id' => $this->tenant->id]);
-
-        Livewire::test(CambiarUsuario::class)
-            ->dispatch('openCambiarUsuario')
-            ->assertSet('showOverlay', true)
-            ->assertSee('Cajero Prueba')
-            ->assertDontSee('Externo')
-            ->call('cambiarA', $usuarioAjeno->id);
-
-        $this->assertSame($this->admin->id, auth()->id());
-
-        Livewire::test(CambiarUsuario::class)
-            ->call('cambiarA', $operador->id)
-            ->assertRedirect(route('ventas'));
-
-        // 3. Una vez cambiado al operador, ya no puede volver a modo admin sin iniciar sesión nuevamente
-        $this->assertSame($operador->id, auth()->id());
-        $this->assertFalse(canManageTenant());
-
-        Livewire::test(CambiarUsuario::class)
-            ->dispatch('openCambiarUsuario')
-            ->assertSet('showOverlay', false)
-            ->call('cambiarA', $this->admin->id);
-
-        $this->assertSame($operador->id, auth()->id());
+            $resp->assertOk();
+            $resp->assertDontSee('Cambiar Usuario');
+            $resp->assertDontSee('openCambiarUsuario');
+            $resp->assertDontSee('msAbrirCambiarUsuario');
+            $resp->assertDontSee('canSwitchUser');
+            $resp->assertDontSee('Cambio rápido de usuario');
+        }
     }
 
     public function test_landlord_cannot_enter_or_manage_tenants_that_do_not_belong_to_them(): void
@@ -352,22 +296,5 @@ class DsPrinterServiceTest extends TestCase
             ->call('selectTenant', $tenantInactivo->id);
 
         $this->assertSame($tenantPropio->id, session('current_tenant_id'));
-
-        // 3. Un admin normal NO puede escalar a Landlord ni a otro admin vía CambiarUsuario
-        $otroAdmin = User::factory()->create(['name' => 'Otro Admin']);
-        $otroAdmin->tenants()->attach($this->tenant->id, ['role' => 'tenant', 'is_active' => true]);
-        $landlord->tenants()->attach($this->tenant->id, ['role' => 'tenant', 'is_active' => true]);
-
-        $this->actingAs($this->admin);
-        session(['current_tenant_id' => $this->tenant->id]);
-
-        Livewire::test(CambiarUsuario::class)
-            ->dispatch('openCambiarUsuario')
-            ->assertDontSee('Super Admin Landlord')
-            ->assertDontSee('Otro Admin')
-            ->call('cambiarA', $landlord->id)
-            ->call('cambiarA', $otroAdmin->id);
-
-        $this->assertSame($this->admin->id, auth()->id());
     }
 }

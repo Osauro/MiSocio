@@ -111,7 +111,7 @@
 
     <!-- Custom CSS + Nuevo Design System MiSocio (estilo FADI + color dinámico tenant) -->
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/misocio-ui.css') }}?v=6" />
+    <link rel="stylesheet" href="{{ asset('assets/css/misocio-ui.css') }}?v=9" />
 
     @stack('styles')
 </head>
@@ -172,9 +172,6 @@
         {{-- Overlays y Sidebars de MiSocio --}}
         @livewire('perfil-usuario')
         @livewire('tenant-selector')
-        @if(canManageTenant())
-            @livewire('cambiar-usuario')
-        @endif
     </div>
 
     {{-- Configuración global para misocio-ux.js --}}
@@ -183,7 +180,6 @@
             'isTenantShell'    => true,
             'tenantId'         => currentTenantId(),
             'tenantColor'      => $themeColor,
-            'canSwitchUser'    => canManageTenant(),
             'pendingOpsUrl'    => route('api.operaciones-pendientes'),
             'pushSubscribeUrl' => route('api.push-subscriptions.store'),
             'vapidPublicKey'   => config('webpush.vapid.public_key') ?: '',
@@ -202,7 +198,7 @@
     <script src="{{ asset('assets/js/chart/apex-chart/apex-chart.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('assets/js/custom.js') }}?v=3"></script>
-    <script src="{{ asset('assets/js/misocio-ux.js') }}?v=5"></script>
+    <script src="{{ asset('assets/js/misocio-ux.js') }}?v=6"></script>
 
     <script>
         // Alpine.js Store para el loading overlay global
@@ -223,7 +219,10 @@
 
         // Restringir fechas futuras en inputs de fecha (respetando data-allow-future)
         (function () {
-            const getToday = () => new Date().toISOString().split('T')[0];
+            const getToday = () => {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            };
 
             function restrictFutureDates() {
                 const today = getToday();

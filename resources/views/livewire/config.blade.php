@@ -1,95 +1,59 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="mb-0">
-                                <i class="fa-solid fa-cog me-2"></i>
-                                Configuración del Sistema
-                            </h3>
-                        </div>
-                    </div>
+    {{-- Action Bar estilo MiSocio (a ancho completo, igual que Ventas) --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-cog"></i>
+            <span>Configuración del Sistema</span>
+        </h1>
+    </div>
 
-                    <div class="card-body pt-3">
-                        <!-- Tabs de navegación — solo PC -->
-                        <ul class="nav nav-tabs nav-primary d-none d-md-flex" id="configTabs" role="tablist"
-                            style="list-style: none; padding-left: 0;">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {{ $activeTab === 'general' ? 'active' : '' }}"
-                                    wire:click="setTab('general')" type="button">
-                                    <i class="fa-solid fa-gear me-1"></i>General
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {{ $activeTab === 'impresion' ? 'active' : '' }}"
-                                    wire:click="setTab('impresion')" type="button">
-                                    <i class="fa-solid fa-print me-1"></i>Impresión
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {{ $activeTab === 'whatsapp' ? 'active' : '' }}"
-                                    wire:click="setTab('whatsapp')" type="button">
-                                    <i class="fa-brands fa-whatsapp me-1"></i>WhatsApp
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {{ $activeTab === 'modulos' ? 'active' : '' }}"
-                                    wire:click="setTab('modulos')" type="button">
-                                    <i class="fa-solid fa-puzzle-piece me-1"></i>Módulos
-                                </button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link {{ $activeTab === 'importacion' ? 'active' : '' }}"
-                                    wire:click="setTab('importacion')" type="button">
-                                    <i class="fa-solid fa-file-import me-1"></i>Importación
-                                </button>
-                            </li>
-                        </ul>
+    {{-- Navegación por pestañas unificada (PC + Móvil sin desbordes) --}}
+    <div class="ms-config-tabs" id="configTabs" role="tablist">
+        <button type="button" role="tab"
+            wire:click="setTab('general')"
+            class="ms-config-tab {{ $activeTab === 'general' ? 'active' : '' }}"
+            aria-selected="{{ $activeTab === 'general' ? 'true' : 'false' }}">
+            <i class="fa-solid fa-gear"></i>
+            <span>General</span>
+        </button>
+        <button type="button" role="tab"
+            wire:click="setTab('impresion')"
+            class="ms-config-tab {{ $activeTab === 'impresion' ? 'active' : '' }}"
+            aria-selected="{{ $activeTab === 'impresion' ? 'true' : 'false' }}">
+            <i class="fa-solid fa-print"></i>
+            <span>Impresión</span>
+        </button>
+        <button type="button" role="tab"
+            wire:click="setTab('whatsapp')"
+            class="ms-config-tab {{ $activeTab === 'whatsapp' ? 'active' : '' }}"
+            aria-selected="{{ $activeTab === 'whatsapp' ? 'true' : 'false' }}">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>WhatsApp</span>
+        </button>
+        <button type="button" role="tab"
+            wire:click="setTab('modulos')"
+            class="ms-config-tab {{ $activeTab === 'modulos' ? 'active' : '' }}"
+            aria-selected="{{ $activeTab === 'modulos' ? 'true' : 'false' }}">
+            <i class="fa-solid fa-puzzle-piece"></i>
+            <span>Módulos</span>
+        </button>
+        <button type="button" role="tab"
+            wire:click="setTab('importacion')"
+            class="ms-config-tab {{ $activeTab === 'importacion' ? 'active' : '' }}"
+            aria-selected="{{ $activeTab === 'importacion' ? 'true' : 'false' }}">
+            <i class="fa-solid fa-file-import"></i>
+            <span class="d-none d-md-inline">Importación</span>
+            <span class="d-md-none">Importar</span>
+        </button>
+    </div>
 
-                        <!-- Navegación móvil — grilla de botones -->
-                        <div class="d-grid d-md-none mb-3"
-                            style="grid-template-columns: repeat(5, 1fr); display: grid; gap: 8px;">
-                            <button type="button" wire:click="setTab('general')"
-                                class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 gap-1 {{ $activeTab === 'general' ? 'btn-primary' : 'btn-outline-secondary' }}"
-                                style="font-size: 0.65rem;">
-                                <i class="fa-solid fa-gear" style="font-size: 1.2rem;"></i>
-                                General
-                            </button>
-                            <button type="button" wire:click="setTab('impresion')"
-                                class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 gap-1 {{ $activeTab === 'impresion' ? 'btn-primary' : 'btn-outline-secondary' }}"
-                                style="font-size: 0.65rem;">
-                                <i class="fa-solid fa-print" style="font-size: 1.2rem;"></i>
-                                Impresión
-                            </button>
-                            <button type="button" wire:click="setTab('whatsapp')"
-                                class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 gap-1 {{ $activeTab === 'whatsapp' ? 'btn-success' : 'btn-outline-secondary' }}"
-                                style="font-size: 0.65rem;">
-                                <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i>
-                                WhatsApp
-                            </button>
-                            <button type="button" wire:click="setTab('modulos')"
-                                class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 gap-1 {{ $activeTab === 'modulos' ? 'btn-warning' : 'btn-outline-secondary' }}"
-                                style="font-size: 0.65rem;">
-                                <i class="fa-solid fa-puzzle-piece" style="font-size: 1.2rem;"></i>
-                                Módulos
-                            </button>
-                            <button type="button" wire:click="setTab('importacion')"
-                                class="btn btn-sm d-flex flex-column align-items-center justify-content-center py-2 gap-1 {{ $activeTab === 'importacion' ? 'btn-warning' : 'btn-outline-secondary' }}"
-                                style="font-size: 0.65rem;">
-                                <i class="fa-solid fa-file-import" style="font-size: 1.2rem;"></i>
-                                Importar
-                            </button>
-                        </div>
-
-                        <!-- Contenido de los tabs -->
-                        <div class="tab-content mt-4">
+    <!-- Contenido de los tabs -->
+    <div class="tab-content">
 
                             <!-- Tab General -->
                             @if ($activeTab === 'general')
                                 <div class="tab-pane fade show active">
-                                    <div class="row">
+                                    <div class="row g-3">
                                         <!-- Datos de la Tienda -->
                                         <div class="col-md-6 mb-3">
                                             <div class="card border shadow-sm h-100">
@@ -1091,7 +1055,7 @@
                                         <strong>Atención:</strong> La importación de datos reemplazará información
                                         existente. Asegúrate de tener un respaldo antes de importar.
                                     </div>
-                                    <div class="row">
+                                    <div class="row g-3">
                                         <div class="col-md-6">
                                             <div class="card border shadow-sm">
                                                 <div class="card-header bg-dark text-white">
@@ -1150,11 +1114,6 @@
                                 </div>
                             @endif
 
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     @script
