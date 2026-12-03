@@ -48,11 +48,11 @@ function detectComposerCommand(string $phpBin, string $projectRoot): string
                 if (str_contains($head, 'sh') && !str_contains($head, 'php')) {
                     return "\"{$bin}\"";
                 }
-                return "\"{$phpBin}\" \"{$bin}\"";
+                return "\"{$phpBin}\" -d memory_limit=-1 \"{$bin}\"";
             }
         }
         if (is_file("{$projectRoot}/composer.phar")) {
-            return "\"{$phpBin}\" \"{$projectRoot}/composer.phar\"";
+            return "\"{$phpBin}\" -d memory_limit=-1 \"{$projectRoot}/composer.phar\"";
         }
         $which = trim((string) shell_exec('which composer 2>/dev/null'));
         if ($which !== '' && is_file($which)) {
@@ -60,13 +60,13 @@ function detectComposerCommand(string $phpBin, string $projectRoot): string
             if (str_contains($head, 'sh') && !str_contains($head, 'php')) {
                 return "\"{$which}\"";
             }
-            return "\"{$phpBin}\" \"{$which}\"";
+            return "\"{$phpBin}\" -d memory_limit=-1 \"{$which}\"";
         }
         return 'composer';
     }
 
     if (is_file("{$projectRoot}/composer.phar")) {
-        return "\"{$phpBin}\" \"{$projectRoot}/composer.phar\"";
+        return "\"{$phpBin}\" -d memory_limit=-1 \"{$projectRoot}/composer.phar\"";
     }
 
     return 'composer';
@@ -293,10 +293,31 @@ if ($isMiSocio || $isSubdominio) {
     $composerFlags .= ' --no-dev';
 }
 
-if (DIRECTORY_SEPARATOR !== '\\') {
-    run("COMPOSER_HOME=/tmp HOME=/tmp {$composerCmd} install --working-dir=\"{$projectRoot}\" {$composerFlags}");
-} else {
-    run("{$composerCmd} install --working-dir=\"{$projectRoot}\" {$composerFlags}");
+// Detectar si composer.lock está desactualizado respecto a composer.json (o no existe)
+$composerAction = 'install';
+$lockFile       = "{$projectRoot}/composer.lock";
+$jsonFile       = "{$projectRoot}/composer.json";
+if (!is_file($lockFile)) {
+    $composerAction = 'update';
+} elseif (is_file($jsonFile)) {
+    $lockData = json_decode((string) @file_get_contents($lockFile), true);
+    $jsonData = json_decode((string) @file_get_contents($jsonFile), true);
+    $reqPkgs  = array_keys($jsonData['require'] ?? []);
+    $lockPkgs = array_column($lockData['packages'] ?? [], 'name');
+    foreach ($reqPkgs as $pkg) {
+        if (str_contains($pkg, '/') && !in_array($pkg, $lockPkgs, true)) {
+            echo "ℹ Paquete '{$pkg}' presente en composer.json pero ausente en composer.lock → ejecutando composer update.\n";
+            $composerAction = 'update';
+            break;
+        }
+    }
+}
+
+$composerEnvPrefix = DIRECTORY_SEPARATOR !== '\\' ? 'COMPOSER_HOME=/tmp HOME=/tmp COMPOSER_MEMORY_LIMIT=-1 ' : '';
+$composerCode = run("{$composerEnvPrefix}{$composerCmd} {$composerAction} --working-dir=\"{$projectRoot}\" {$composerFlags}");
+if ($composerCode !== 0 && $composerAction === 'install') {
+    echo "ℹ composer install falló (código {$composerCode}), reintentando con composer update...\n";
+    run("{$composerEnvPrefix}{$composerCmd} update --working-dir=\"{$projectRoot}\" {$composerFlags}");
 }
 
 // ── 4. DIRECTORIOS Y PERMISOS ────────────────────────────────────────────────

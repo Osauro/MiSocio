@@ -41,7 +41,6 @@ coverage/
 # Composer
 /auth.json
 composer.phar
-composer.lock
 
 # NPM & Frontend
 npm-debug.log
