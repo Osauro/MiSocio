@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misocio-v14';
+const CACHE_NAME = 'misocio-v15';
 
 // Recursos estáticos a cachear en instalación
 const PRECACHE_URLS = [
@@ -34,6 +34,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== location.origin) return;
 
     if (
+        url.pathname === '/manifest.json' ||
         url.pathname.startsWith('/livewire') ||
         url.pathname.startsWith('/api/operaciones-pendientes') ||
         url.pathname.startsWith('/api/push-subscriptions')

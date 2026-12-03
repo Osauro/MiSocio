@@ -506,8 +506,12 @@ if ($syncPublicHtml) {
     $projectFolder = basename($projectRoot);
 
     if (is_dir($publicSource)) {
-        // Copiar todo public/ excepto 'storage' (storage se sirve mediante enlace simbólico)
-        copyDirectory($publicSource, $publicHtml, ['storage']);
+        // Copiar todo public/ excepto 'storage' (storage se sirve mediante enlace simbólico) y 'manifest.json' (lo sirve Laravel dinámicamente con el color del tenant)
+        copyDirectory($publicSource, $publicHtml, ['storage', 'manifest.json']);
+        if (file_exists("{$publicHtml}/manifest.json")) {
+            @unlink("{$publicHtml}/manifest.json");
+            echo "✔ Eliminado manifest.json estático en {$publicHtml} para usar /manifest.json dinámico por tenant.\n";
+        }
         echo "✔ Archivos públicos sincronizados (assets, css, js, sw.js, software, .htaccess, index.php, deploy.php) a {$publicHtml}\n";
 
         // Ajustar index.php en public_html para que apunte a /../{projectFolder}/ (ej: /../MiSocio/)

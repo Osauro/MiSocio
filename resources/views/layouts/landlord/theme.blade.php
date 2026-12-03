@@ -14,19 +14,21 @@
     <link rel="icon" href="{{ asset('assets/images/icon-192.png') }}" type="image/png" />
     <link rel="shortcut icon" href="{{ asset('assets/images/icon-192.png') }}" type="image/png" />
     <!-- PWA -->
-    <link rel="manifest" href="/manifest.json" />
+    @php
+        $landlordThemeNumber = (int) config('app.landlord_theme', 1);
+        $landlordThemeColor = getThemeColor($landlordThemeNumber);
+        // Forzar el color del progress bar de Livewire (wire:navigate) antes de que Livewire inyecte su CSS
+        config(['livewire.navigate.progress_bar_color' => $landlordThemeColor]);
+    @endphp
+    <link rel="manifest" href="/manifest.json?theme={{ $landlordThemeNumber }}" />
     <link rel="apple-touch-icon" href="/assets/images/icon-192.png" />
     <link rel="apple-touch-startup-image" href="/assets/images/misocio_bg.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="MiSocio" />
-    @php
-        $landlordThemeColor = getThemeColor(config('app.landlord_theme', 1));
-        // Forzar el color del progress bar de Livewire (wire:navigate) antes de que Livewire inyecte su CSS
-        config(['livewire.navigate.progress_bar_color' => $landlordThemeColor]);
-    @endphp
     <meta name="theme-color" content="{{ $landlordThemeColor }}" />
+    <meta name="msapplication-navbutton-color" content="{{ $landlordThemeColor }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
     <link

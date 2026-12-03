@@ -40,9 +40,13 @@ Route::get('/', function () {
     return view('welcome', compact('planes'));
 });
 
-// Manifest PWA dinámico (color según tenant activo)
+// Manifest PWA dinámico (color según tenant activo o parámetro ?theme=1..10)
 Route::get('/manifest.json', function () {
-    $color = getThemeColor();
+    $themeParam = request()->integer('theme');
+    $color = ($themeParam >= 1 && $themeParam <= 10)
+        ? getThemeColor($themeParam)
+        : getThemeColor();
+
     return response()->json([
         'name'            => 'MiSocio',
         'short_name'      => 'MiSocio',
@@ -51,7 +55,7 @@ Route::get('/manifest.json', function () {
         'scope'           => '/',
         'display'         => 'standalone',
         'orientation'     => 'portrait-primary',
-        'background_color'=> '#ffffff',
+        'background_color'=> $color,
         'theme_color'     => $color,
         'handle_links'    => 'preferred',
         'prefer_related_applications' => false,
@@ -64,7 +68,9 @@ Route::get('/manifest.json', function () {
             ['name' => 'Nueva Venta', 'url' => '/crear-venta', 'description' => 'Ir a nueva venta'],
             ['name' => 'Dashboard',   'url' => '/dashboard', 'description' => 'Ir al dashboard'],
         ],
-    ])->header('Content-Type', 'application/manifest+json');
+    ])
+        ->header('Content-Type', 'application/manifest+json')
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
 });
 
 // SEO: Sitemap XML dinámico
