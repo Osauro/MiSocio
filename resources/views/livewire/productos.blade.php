@@ -1,190 +1,148 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Productos</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    <input type="text" class="form-control text-start" placeholder="Buscar productos"
-                                        wire:model.live="search" style="min-width: 200px;" id="searchInput">
-                                    <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
+    {{-- Action Bar estilo FADI --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-box"></i>
+            <span>Productos</span>
+        </h1>
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="create" title="Nuevo Producto">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nuevo Producto</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        @if($productos->count() > 0)
+            <div class="ms-product-grid">
+                @foreach($productos as $producto)
+                    @php
+                        $sinStock = !$producto->trashed() && $producto->control && $producto->stock == 0;
+                        $stockBajo = !$producto->trashed() && $producto->stock_bajo;
+                        $stockClass = $sinStock ? 'ms-stock-zero' : ($stockBajo ? 'ms-stock-low' : 'ms-stock-high');
+                    @endphp
+                    <div class="ms-product-card {{ $producto->trashed() ? 'opacity-75' : '' }}"
+                         style="{{ ($producto->trashed() || $sinStock) ? 'border-color: var(--ms-danger) !important;' : ($stockBajo ? 'border-color: var(--ms-warning) !important;' : '') }}"
+                         wire:key="prod-{{ $producto->id }}">
+
+                        <div class="ms-product-card-body">
+                            {{-- Imagen + acciones rápidas debajo --}}
+                            <div class="d-flex flex-column align-items-center gap-2 flex-shrink-0">
+                                <img src="{{ $producto->photo_url }}"
+                                     alt="{{ $producto->nombre }}"
+                                     class="ms-product-thumb"
+                                     style="cursor: pointer;"
+                                     data-fallback="{{ asset('assets/images/product-placeholder.svg') }}"
+                                     x-on:click="$dispatch('mostrarKardex', { productoId: {{ $producto->id }} })"
+                                     title="Clic para ver Kardex">
+
+                                <div class="d-flex gap-1">
+                                    @if($producto->trashed())
+                                        <button type="button" class="ms-micro-btn success" wire:click="restaurar({{ $producto->id }})" title="Restaurar Producto">
+                                            <i class="fa-solid fa-rotate-left"></i>
+                                        </button>
+                                    @else
+                                        <button type="button" class="ms-micro-btn" wire:click="edit({{ $producto->id }})" title="Editar">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+                                        @if($producto->control)
+                                            <button type="button" class="ms-micro-btn success" wire:click="abrirModalStock({{ $producto->id }})" title="Ajustar stock">
+                                                <i class="fa-solid fa-boxes-stacked"></i>
+                                            </button>
+                                        @endif
+                                        <button type="button" class="ms-micro-btn danger" wire:click="confirmDeleteProduct({{ $producto->id }})" title="Eliminar">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Información principal --}}
+                            <div class="flex-grow-1 min-w-0 d-flex flex-column justify-content-between gap-1">
+                                <div>
+                                    <h6 class="fw-bold mb-1 text-truncate" title="{{ $producto->nombre }}" style="font-size: 0.92rem;">
+                                        {{ $producto->nombre }}
+                                    </h6>
+
+                                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                        <span class="ms-chip">{{ $producto->categoria->nombre ?? 'Sin categoría' }}</span>
+                                        @if($producto->codigo)
+                                            <span class="small text-muted">#{{ $producto->codigo }}</span>
+                                        @endif
+                                        @if(!$producto->control && comprasHabilitados())
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.64rem;">Sin control</span>
+                                        @endif
+                                    </div>
+
+                                    @if($producto->tags->count() > 0)
+                                        <div class="d-none d-sm-flex flex-wrap gap-1 mb-1">
+                                            @foreach($producto->tags->take(3) as $tag)
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size: 0.64rem;">{{ $tag->nombre }}</span>
+                                            @endforeach
+                                            @if($producto->tags->count() > 3)
+                                                <small class="text-muted">+{{ $producto->tags->count() - 3 }}</small>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                    @if(comprasHabilitados())
+                                        <span class="ms-stock-chip {{ $stockClass }}">
+                                            <i class="fa-solid fa-cubes"></i>
+                                            <span>{{ $sinStock ? 'Sin stock' : $producto->stock_formateado }}</span>
+                                        </span>
+                                        @if($producto->vencidos > 0)
+                                            <span class="text-danger small fw-bold" title="Stock vencido/pinchado">
+                                                <i class="fa-solid fa-triangle-exclamation"></i> {{ $producto->vencidos }}
+                                            </span>
+                                        @endif
+                                    @endif
+                                    @if(!ventasSoloUnidad())
+                                        <small class="text-muted">
+                                            <i class="fa-solid fa-ruler me-1"></i>{{ $producto->medida_formateada }} ({{ $producto->cantidad }})
+                                        </small>
+                                    @endif
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            <input type="text" class="form-control text-start" placeholder="Buscar productos"
-                                wire:model.live="search" id="searchInput">
-                            <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
+                        {{-- Price Bento Strip --}}
+                        <div class="ms-price-strip">
+                            @if(comprasHabilitados())
+                                <div class="ms-price-box">
+                                    <div class="ms-price-label">Compra</div>
+                                    <div class="ms-price-value text-muted">{{ number_format($producto->precio_de_compra, 2) }}</div>
+                                </div>
+                            @endif
+                            @if(!ventasSoloUnidad())
+                                <div class="ms-price-box">
+                                    <div class="ms-price-label">Mayor</div>
+                                    <div class="ms-price-value text-success">{{ number_format($producto->precio_por_mayor, 2) }}</div>
+                                </div>
+                            @endif
+                            <div class="ms-price-box">
+                                <div class="ms-price-label">Menor</div>
+                                <div class="ms-price-value text-primary">{{ number_format($producto->precio_por_menor, 2) }}</div>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="card-body transaction-history pt-0 mt-3 pb-2">
-                        <div class="row g-2">
-                            @forelse($productos as $producto)
-                                <div class="col-lg-4 col-md-6 col-sm-12">
-                                    <div class="card mb-0 shadow-sm producto-card
-                                        {{ $producto->trashed() ? 'border-danger' : '' }}
-                                        {{ (!$producto->trashed() && $producto->control && $producto->stock == 0) ? 'border-danger' : '' }}
-                                        {{ (!$producto->trashed() && $producto->stock_bajo) ? 'border-warning' : '' }}"
-                                         style="
-                                            {{ $producto->trashed() ? 'background-color: #f8d7da;' : '' }}
-                                            {{ (!$producto->trashed() && $producto->control && $producto->stock == 0) ? 'background-color: #f8d7da;' : '' }}
-                                            {{ (!$producto->trashed() && $producto->stock_bajo) ? 'background-color: #fff3cd;' : '' }}
-                                        ">
-                                        <div class="card-body p-2">
-                                            <div class="d-flex align-items-start position-relative">
-                                                <!-- Botones en esquina superior derecha -->
-                                                <div class="position-absolute top-0 end-0 d-flex gap-1">
-                                                    @if($producto->trashed())
-                                                        <!-- Producto eliminado: solo mostrar botón restaurar -->
-                                                        <button class="btn btn-sm btn-success"
-                                                            wire:click="restaurar({{ $producto->id }})"
-                                                            title="Restaurar Producto">
-                                                            <i class="fa-solid fa-rotate-left"></i>
-                                                        </button>
-                                                    @else
-                                                        <!-- Producto activo: botones normales -->
-                                                        <button class="btn btn-sm btn-primary"
-                                                            wire:click="edit({{ $producto->id }})" title="Editar">
-                                                            <i class="fa-solid fa-pen"></i>
-                                                        </button>
-                                                        @if($producto->control)
-                                                        <button class="btn btn-sm btn-success"
-                                                            wire:click="abrirModalStock({{ $producto->id }})" title="Ajustar stock">
-                                                            <i class="fa-solid fa-boxes-stacked"></i>
-                                                        </button>
-                                                        @endif
-                                                        <button class="btn btn-sm btn-danger"
-                                                            wire:click="confirmDeleteProduct({{ $producto->id }})"
-                                                            title="Eliminar">
-                                                            <i class="fa-solid fa-trash"></i>
-                                                        </button>
-                                                    @endif
-                                                </div>
-
-                                                <!-- Imagen del producto -->
-                                                <div class="flex-shrink-0 me-3">
-                                                    <img src="{{ $producto->photo_url }}"
-                                                        alt="{{ $producto->nombre }}" class="rounded"
-                                                        style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #e9ecef; cursor: pointer;"
-                                                        data-fallback="{{ asset('assets/images/product-placeholder.svg') }}"
-                                                        x-on:click="$dispatch('mostrarKardex', { productoId: {{ $producto->id }} })"
-                                                        title="Ver movimientos de Kardex">
-                                                </div>
-
-                                                <!-- Información del producto -->
-                                                <div class="flex-grow-1">
-                                                    <h6 class="mb-1 fw-semibold">
-                                                        {{ $producto->nombre }}
-                                                    </h6>
-                                                    <div class="small mb-1">
-                                                        <span class="badge bg-secondary">{{ $producto->categoria->nombre ?? 'Sin categoría' }}</span>
-                                                        @if ($producto->codigo)
-                                                            <span class="text-muted ms-1">{{ $producto->codigo }}</span>
-                                                        @endif
-                                                        @if(!$producto->control && comprasHabilitados())
-                                                            <span class="badge bg-warning text-dark ms-1" title="Control de stock desactivado">
-                                                                <i class="fa-solid fa-eye-slash"></i> Sin control
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                    <!-- Fila de tags - oculta en móviles -->
-                                                    <div class="small mb-1 d-none d-md-block">
-                                                        <i class="fa-solid fa-tags text-muted me-1" style="font-size: 0.7rem;"></i>
-                                                        @if($producto->tags->count() > 0)
-                                                            @foreach($producto->tags->take(3) as $tag)
-                                                                <span class="badge bg-info text-white me-1" style="font-size: 0.65rem;">{{ $tag->nombre }}</span>
-                                                            @endforeach
-                                                            @if($producto->tags->count() > 3)
-                                                                <span class="text-muted" style="font-size: 0.7rem;">+{{ $producto->tags->count() - 3 }}</span>
-                                                            @endif
-                                                        @else
-                                                            <span class="text-muted" style="font-size: 0.7rem;">───────</span>
-                                                        @endif
-                                                    </div>
-                                                    <div class="small text-muted mb-2">
-                                                        @if(comprasHabilitados())
-                                                        <i class="fa-solid fa-box text-primary me-1"></i>
-                                                        Stock: {{ $producto->stock_formateado }}                                                        @if($producto->control && $producto->stock == 0)
-                                                            <span class="badge bg-danger ms-1"><i class="fa-solid fa-xmark me-1"></i>Sin stock</span>
-                                                        @elseif($producto->stock_bajo)
-                                                            <span class="badge bg-warning text-dark ms-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>Stock bajo</span>
-                                                        @endif                                                        @if($producto->vencidos > 0)
-                                                            <span class="text-danger ms-1" title="Stock vencido/pinchado">
-                                                                <i class="fa-solid fa-triangle-exclamation"></i> {{ $producto->vencidos }}
-                                                            </span>
-                                                        @endif
-                                                        @endif
-                                                        @if(!ventasSoloUnidad())
-                                                        <span class="ms-2">
-                                                            <i class="fa-solid fa-ruler text-info me-1"></i>
-                                                            {{ $producto->medida_formateada }} ({{ $producto->cantidad }})
-                                                        </span>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="card-footer bg-light py-1 px-2">
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                @if(comprasHabilitados())
-                                                <div class="badge bg-dark text-center py-2 px-2" style="min-width: 80px;">
-                                                    <div style="font-weight: 600; line-height: 1.2;">
-                                                        @php
-                                                            $precio = number_format($producto->precio_de_compra, 2);
-                                                            [$entero, $decimal] = explode('.', $precio);
-                                                        @endphp
-                                                        <span style="font-size: 1.1rem;">{{ $entero }}.</span><span style="font-size: 0.8rem; vertical-align: top;">{{ $decimal }}</span>
-                                                    </div>
-                                                    <small class="d-block" style="font-size: 0.65rem;">Compra</small>
-                                                </div>
-                                                @endif
-                                                @if(!ventasSoloUnidad())
-                                                <div class="badge bg-success text-center py-2 px-2" style="min-width: 80px;">
-                                                    <div style="font-weight: 600; line-height: 1.2;">
-                                                        @php
-                                                            $precio = number_format($producto->precio_por_mayor, 2);
-                                                            [$entero, $decimal] = explode('.', $precio);
-                                                        @endphp
-                                                        <span style="font-size: 1.1rem;">{{ $entero }}.</span><span style="font-size: 0.8rem; vertical-align: top;">{{ $decimal }}</span>
-                                                    </div>
-                                                    <small class="d-block" style="font-size: 0.65rem;">Mayor</small>
-                                                </div>
-                                                @endif
-                                                <div class="badge bg-danger text-center py-2 px-2" style="min-width: 80px;">
-                                                    <div style="font-weight: 600; line-height: 1.2;">
-                                                        @php
-                                                            $precio = number_format($producto->precio_por_menor, 2);
-                                                            [$entero, $decimal] = explode('.', $precio);
-                                                        @endphp
-                                                        <span style="font-size: 1.1rem;">{{ $entero }}.</span><span style="font-size: 0.8rem; vertical-align: top;">{{ $decimal }}</span>
-                                                    </div>
-                                                    <small class="d-block" style="font-size: 0.65rem;">Menor</small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-box-open fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron resultados</p>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-box-open fa-3x mb-3 text-muted opacity-50"></i>
+                    <p class="h6 text-muted mb-2">No se encontraron productos</p>
+                    <button type="button" class="btn btn-sm btn-primary" wire:click="create">
+                        <i class="fa-solid fa-plus me-1"></i>Crear producto
+                    </button>
                 </div>
             </div>
-        </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $productos, 'label' => 'productos'])
     </div>
 
     @include('partials.paginate-bar', ['results' => $productos, 'storageKey' => 'productos'])

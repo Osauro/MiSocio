@@ -4,6 +4,7 @@ namespace App\Livewire\Landlord;
 
 use App\Models\GaleriaImagen;
 use App\Models\Producto;
+use App\Traits\HasPaginateState;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,7 @@ use Livewire\WithPagination;
 
 class GaleriaManager extends Component
 {
-    use WithPagination, WithFileUploads, SweetAlertTrait;
+    use WithPagination, HasPaginateState, WithFileUploads, SweetAlertTrait;
 
     public $search = '';
     public $perPage = 24;
@@ -25,15 +26,10 @@ class GaleriaManager extends Component
 
     public function mount(): void
     {
-        $this->perPage = $_COOKIE['paginateGaleria'] ?? 24;
+        $this->loadPaginateState('galeria', 24);
     }
 
     public function updatedSearch(): void
-    {
-        $this->resetPage();
-    }
-
-    public function updatedPerPage(): void
     {
         $this->resetPage();
     }

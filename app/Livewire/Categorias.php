@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Categoria;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,7 @@ use Livewire\WithPagination;
 
 class Categorias extends Component
 {
-    use WithPagination, WithFileUploads, SweetAlertTrait, RequiresTenant;
+    use WithPagination, HasPaginateState, WithFileUploads, SweetAlertTrait, RequiresTenant;
 
     public $search = '';
     public $perPage;
@@ -42,7 +43,7 @@ class Categorias extends Component
 
     public function mount()
     {
-        $this->perPage = $_COOKIE['paginateCategorias'] ?? 15;
+        $this->loadPaginateState('categorias', 15);
     }
 
     public function render()

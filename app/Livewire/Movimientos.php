@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Movimiento;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Livewire\Component;
@@ -10,7 +11,7 @@ use Livewire\WithPagination;
 
 class Movimientos extends Component
 {
-    use WithPagination, SweetAlertTrait, RequiresTenant;
+    use WithPagination, HasPaginateState, SweetAlertTrait, RequiresTenant;
 
     public $search = '';
     public $perPage;
@@ -37,13 +38,14 @@ class Movimientos extends Component
 
     public function mount()
     {
-        $this->perPage = $_COOKIE['paginateMovimientos'] ?? 15;
+        $this->loadPaginateState('movimientos', 15);
     }
 
     public function limpiarFiltroFechas()
     {
         $this->fecha_inicio = null;
         $this->fecha_fin = null;
+        $this->dispatch('sync-global-dates', desde: null, hasta: null);
         $this->resetPage();
     }
 

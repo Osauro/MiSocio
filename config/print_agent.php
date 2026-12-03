@@ -1,45 +1,69 @@
 <?php
 
 return [
-
     /*
     |--------------------------------------------------------------------------
-    | Clave secreta AES-256-GCM (hex, 64 caracteres = 32 bytes)
+    | DS Printer — Protocolo UniversalJob v3 (print://job?data=...)
     |--------------------------------------------------------------------------
-    | Debe coincidir exactamente con la configurada en el Print Agent local.
-    | Esta clave es de infraestructura y es compartida por todos los tenants
-    | que usen el mismo Print Agent.
+    | Igual que en FADI: no requiere agente HTTP local ni clave AES.
+    | Los trabajos se serializan en JSON v3, se comprimen con gzip nivel 9
+    | y se lanzan directamente al protocolo nativo print://job?data=...
     */
+    'protocol_version' => 3,
+    'format'           => 'escpos-gzip-base64url',
+    'uri_scheme'       => 'print://job?data=',
+    'max_uri_length'   => 24000,
+
+    // Perfil y papel predeterminados si el tenant no ha configurado uno específico
+    'printer_default'  => env('DS_PRINTER_DEFAULT', 'MiSocio'),
+    'paper_default'    => env('DS_PRINTER_PAPER', '80mm'),
+
+    // Enlaces oficiales de descarga de DS Printer
+    'download_windows' => env('DS_PRINTER_DOWNLOAD_WINDOWS', 'https://dieguitosoft.com/windows/ds-printer'),
+    'download_android' => env('DS_PRINTER_DOWNLOAD_ANDROID', 'https://dieguitosoft.com/dsprinter'),
+
+    // Defaults por módulo (el TenantConfig de cada tienda tiene prioridad)
+    'modules' => [
+        'ventas' => [
+            'printer'        => null,
+            'paper'          => '80mm',
+            'logo'           => true,
+            'qr'             => true,
+            'qr_url'         => '',
+            'footer_enabled' => true,
+            'auto_print'     => false,
+        ],
+        'compras' => [
+            'printer'        => null,
+            'paper'          => '80mm',
+            'logo'           => true,
+            'qr'             => false,
+            'qr_url'         => '',
+            'footer_enabled' => true,
+            'auto_print'     => false,
+        ],
+        'prestamos' => [
+            'printer'        => null,
+            'paper'          => '80mm',
+            'logo'           => true,
+            'qr'             => false,
+            'qr_url'         => '',
+            'footer_enabled' => true,
+            'auto_print'     => false,
+        ],
+        'inventarios' => [
+            'printer'        => null,
+            'paper'          => '80mm',
+            'logo'           => false,
+            'qr'             => false,
+            'qr_url'         => '',
+            'footer_enabled' => true,
+            'auto_print'     => false,
+        ],
+    ],
+
+    // Claves heredadas (solo referencia de compatibilidad)
     'secret_key' => env('PRINT_AGENT_SECRET_KEY', ''),
-
-    /*
-    |--------------------------------------------------------------------------
-    | URL base del Print Agent
-    |--------------------------------------------------------------------------
-    | El agente corre localmente (mismo servidor o equipo del cliente).
-    | No varía por tenant; es una configuración de infraestructura.
-    */
-    'base_url' => env('PRINT_AGENT_URL', 'http://localhost:9876'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Timeout HTTP (segundos)
-    |--------------------------------------------------------------------------
-    */
-    'timeout' => env('PRINT_AGENT_TIMEOUT', 5),
-
-    /*
-    |--------------------------------------------------------------------------
-    | NOTA: Configuración de impresora por tenant
-    |--------------------------------------------------------------------------
-    | El nombre de la impresora, tamaño de papel, corte automático, apertura
-    | de cajón y ancho en caracteres se almacenan en la tabla tenant_configs
-    | (campos: impresora_nombre, papel_tamano, corte_automatico, abrir_cajon,
-    | ancho_caracteres) y se leen desde el modelo TenantConfig.
-    |
-    | No definas impresoras aquí — cada tenant gestiona la suya desde la
-    | sección "Impresión" del panel de configuración.
-    */
-
+    'base_url'   => env('PRINT_AGENT_URL', 'http://localhost:9876'),
+    'timeout'    => env('PRINT_AGENT_TIMEOUT', 5),
 ];
-

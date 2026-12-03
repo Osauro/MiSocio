@@ -1,290 +1,204 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Ventas</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    @if($fecha_inicio && $fecha_fin)
-                                        <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                            <i class="fa-solid fa-times"></i>
-                                        </button>
-                                    @else
-                                        <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                            <i class="fa-solid fa-calendar-days"></i>
-                                        </button>
+    {{-- Action Bar estilo FADI --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Ventas</span>
+        </h1>
+
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="crearVenta" title="Nueva Venta">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nueva Venta</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        {{-- Productos coincidentes con la búsqueda (venta rápida con 1 clic) --}}
+        @if($productosCoincidentes->isNotEmpty())
+            <div class="mb-3 p-2 rounded-3" style="background: var(--ms-surface); border: 1px solid var(--ms-card-border);">
+                <div class="text-muted small fw-semibold mb-2">
+                    <i class="fa-solid fa-bolt text-primary me-1"></i>
+                    Productos que coinciden con "<strong>{{ $search }}</strong>" (clic para iniciar venta):
+                </div>
+                <div class="d-flex gap-2 overflow-auto pb-1 no-swipe" style="flex-wrap: nowrap;">
+                    @foreach($productosCoincidentes as $producto)
+                        @php
+                            $stockFormateado = $producto->stock_formateado;
+                            $sinStock = comprasHabilitados() && $producto->stock <= 0;
+                        @endphp
+                        <div class="card border shadow-sm flex-shrink-0" style="width: 150px; cursor: pointer;"
+                             wire:click="crearVentaConProducto({{ $producto->id }})">
+                            <div class="position-relative">
+                                <img src="{{ $producto->photo_url }}"
+                                     alt="{{ $producto->nombre }}"
+                                     class="card-img-top"
+                                     style="height: 84px; object-fit: contain; padding: 6px;"
+                                     data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
+                                @if(comprasHabilitados())
+                                    <span class="position-absolute top-0 end-0 badge {{ $sinStock ? 'bg-danger' : 'bg-dark' }}" style="font-size: 0.64rem; margin: 4px;">
+                                        {{ $sinStock ? 'Sin stock' : $stockFormateado }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div class="card-body p-2 pt-1 text-center">
+                                <p class="mb-1 small fw-bold text-truncate" title="{{ $producto->nombre }}" style="font-size: 0.74rem;">
+                                    {{ $producto->nombre }}
+                                </p>
+                                <div class="d-flex gap-1">
+                                    @if(!ventasSoloUnidad() && $producto->precio_por_mayor > 0)
+                                        <span class="badge bg-success flex-fill" style="font-size: 0.7rem;">
+                                            {{ number_format($producto->precio_por_mayor, 2) }}
+                                        </span>
                                     @endif
-                                    <div class="position-relative" style="min-width: 200px; flex: 1;">
-                                        <input type="text" class="form-control text-start pe-4" placeholder="Buscar venta..."
-                                            wire:model.live="search" id="searchInput" autofocus
-                                            x-on:keydown.escape="$wire.set('search', '')"
-                                            style="border-radius: 0;">
-                                        @if($search)
-                                            <button type="button"
-                                                class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent text-muted pe-2"
-                                                wire:click="$set('search', '')"
-                                                title="Limpiar búsqueda (ESC)" style="z-index:5;">
-                                                <i class="fa-solid fa-times"></i>
-                                            </button>
-                                        @endif
-                                    </div>
-                                    <button class="btn btn-primary" wire:click="crearVenta"><i class="fa-solid fa-plus"></i></button>
+                                    @if($producto->precio_por_menor > 0)
+                                        <span class="badge bg-primary flex-fill" style="font-size: 0.7rem;">
+                                            {{ number_format($producto->precio_por_menor, 2) }}
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            @if($fecha_inicio && $fecha_fin)
-                                <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
-                            @else
-                                <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                </button>
-                            @endif
-                            <div class="position-relative" style="flex: 1;">
-                                <input type="text" class="form-control text-start pe-4" placeholder="Buscar venta..."
-                                    wire:model.live="search" id="searchInputMobile" autofocus
-                                    x-on:keydown.escape="$wire.set('search', '')"
-                                    style="border-radius: 0;">
-                                @if($search)
-                                    <button type="button"
-                                        class="btn btn-sm position-absolute top-50 end-0 translate-middle-y border-0 bg-transparent text-muted pe-2"
-                                        wire:click="$set('search', '')"
-                                        title="Limpiar búsqueda (ESC)" style="z-index:5;">
-                                        <i class="fa-solid fa-times"></i>
+        <div class="row g-2">
+            @forelse($ventas as $venta)
+                @php
+                    $esCancelada = $venta->estado === 'Eliminado';
+                    $esPendiente = $venta->estado === 'Pendiente';
+                    $todosItemsVenta = $venta->ventaItems;
+                    $maxItems = 8;
+                    $totalItems = $todosItemsVenta->count();
+                    $restantes = max(0, $totalItems - $maxItems);
+                    $total = $venta->efectivo + $venta->online + $venta->credito;
+                @endphp
+                <div class="col-12 col-md-6 col-xl-4" wire:key="venta-{{ $venta->id }}">
+                    <div class="card venta-card-item mb-0 {{ $esCancelada ? 'is-cancelled' : '' }}">
+                        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="fw-bold" style="font-size: 0.94rem;">Venta #{{ $venta->numero_folio }}</span>
+                                @if($esCancelada)
+                                    <span class="badge bg-danger">Cancelada</span>
+                                @elseif($esPendiente)
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                @endif
+                            </div>
+
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                @if ($esCancelada)
+                                    <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $venta->id }})" title="Ver detalles">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                @elseif ($venta->estado === 'Completo')
+                                    <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $venta->id }})" title="Ver detalles">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="ms-micro-btn success" wire:click="imprimirTicket({{ $venta->id }})" title="Imprimir ticket">
+                                        <i class="fa-solid fa-print"></i>
+                                    </button>
+                                    @if ($venta->credito > 0)
+                                        <button type="button" class="ms-micro-btn warning" wire:click="abrirModalPago({{ $venta->id }})" title="Cobrar crédito">
+                                            <i class="fa-solid fa-money-bill"></i>
+                                        </button>
+                                    @endif
+                                @else
+                                    @if((int)$venta->user_id === (int)auth()->id() || auth()->user()->canManageCurrentTenant())
+                                        <a href="{{ route('venta', ['ventaId' => $venta->id]) }}" class="ms-micro-btn success" title="Continuar venta">
+                                            <i class="fa-solid fa-arrow-right"></i>
+                                        </a>
+                                        <button type="button" class="ms-micro-btn danger"
+                                            wire:click="$dispatch('confirm-delete', { id: {{ $venta->id }}, message: '¿Está seguro de eliminar la venta #{{ $venta->numero_folio }}?' })"
+                                            title="Cancelar venta">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="card-body py-2 px-3 d-flex flex-column justify-content-between gap-2">
+                            <div class="venta-items-group">
+                                @forelse ($todosItemsVenta->take($maxItems) as $item)
+                                    <div class="venta-item-wrap" style="cursor: pointer;"
+                                         x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
+                                         title="{{ $item->producto->nombre ?? 'Producto' }} ({{ $item->cantidad_formateada }}) — Clic para ver Kardex">
+                                        <img class="venta-item-img"
+                                             src="{{ $item->producto->photo_url ?? asset('assets/images/product-placeholder.svg') }}"
+                                             alt="{{ $item->producto->nombre ?? 'Producto' }}"
+                                             data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
+                                        <span class="venta-item-qty">{{ $item->cantidad_formateada }}</span>
+                                    </div>
+                                @empty
+                                    <span class="small text-muted fst-italic">Sin productos agregados</span>
+                                @endforelse
+
+                                @if ($restantes > 0)
+                                    <button type="button" class="venta-ghost-circle" wire:click="verDetalles({{ $venta->id }})"
+                                            title="{{ $restantes }} productos más — Ver detalles">
+                                        +{{ $restantes }}
                                     </button>
                                 @endif
                             </div>
-                            <button class="btn btn-primary" wire:click="crearVenta"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                    </div>
 
-                    {{-- Productos coincidentes con la búsqueda --}}
-                    @if($productosCoincidentes->isNotEmpty())
-                        <div class="card-body pb-0 pt-2">
-                            <p class="text-muted small mb-2">
-                                <i class="fa-solid fa-tag me-1"></i>
-                                Productos que coinciden con "<strong>{{ $search }}</strong>":
-                            </p>
-                            <div class="d-flex gap-2 overflow-auto pb-2" style="flex-wrap: nowrap;">
-                                @foreach($productosCoincidentes as $producto)
-                                    @php
-                                        $stockFormateado = $producto->stock_formateado;
-                                        $sinStock = comprasHabilitados() && $producto->stock <= 0;
-                                    @endphp
-                                    <div class="card border shadow-sm flex-shrink-0" style="width: 150px; cursor: pointer;"
-                                         wire:click="crearVentaConProducto({{ $producto->id }})">
-                                        <div class="position-relative">
-                                            <img src="{{ $producto->photo_url }}"
-                                                alt="{{ $producto->nombre }}"
-                                                class="card-img-top"
-                                                style="height: 90px; object-fit: contain; padding: 4px;"
-                                                data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                            @if(comprasHabilitados())
-                                                <span class="position-absolute top-0 end-0 badge {{ $sinStock ? 'bg-danger' : 'bg-dark' }}" style="font-size: 0.65rem; margin: 3px;">
-                                                    {{ $sinStock ? 'Sin stock' : $stockFormateado }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <div class="card-body p-1 text-center">
-                                            <p class="mb-1 small fw-semibold text-truncate" title="{{ $producto->nombre }}" style="font-size: 0.75rem;">
-                                                {{ $producto->nombre }}
-                                            </p>
-                                            <div class="d-flex gap-1">
-                                                @if(!ventasSoloUnidad() && $producto->precio_por_mayor > 0)
-                                                    <span class="btn btn-success btn-sm flex-fill p-0" style="font-size: 0.75rem; pointer-events: none;">
-                                                        {{ number_format($producto->precio_por_mayor, 2) }}
-                                                    </span>
-                                                @endif
-                                                @if($producto->precio_por_menor > 0)
-                                                    <span class="btn btn-primary btn-sm flex-fill p-0" style="font-size: 0.75rem; pointer-events: none;">
-                                                        {{ number_format($producto->precio_por_menor, 2) }}
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
+                            <div class="ms-card-badges">
+                                <span class="ms-card-badge ms-badge-total">
+                                    <span>Total</span>
+                                    <strong>Bs. {{ number_format($total, 2) }}</strong>
+                                </span>
+                                @if ($venta->efectivo > 0)
+                                    <span class="ms-card-badge ms-badge-efectivo" title="Efectivo">
+                                        <i class="fa-solid fa-money-bill-wave"></i>
+                                        <span>{{ number_format($venta->efectivo, 2) }}</span>
+                                    </span>
+                                @endif
+                                @if ($venta->online > 0)
+                                    <span class="ms-card-badge ms-badge-qr" title="QR / Online">
+                                        <i class="fa-solid fa-qrcode"></i>
+                                        <span>{{ number_format($venta->online, 2) }}</span>
+                                    </span>
+                                @endif
+                                @if ($venta->credito > 0)
+                                    <span class="ms-card-badge ms-badge-credito" title="Crédito pendiente">
+                                        <i class="fa-solid fa-clock"></i>
+                                        <span>{{ number_format($venta->credito, 2) }}</span>
+                                    </span>
+                                @endif
                             </div>
                         </div>
-                    @endif
 
-                    <div class="card-body transaction-history pt-0 mt-1 pb-1">
-                        <div class="row g-2">
-                            @forelse($ventas as $venta)
-                                <div class="col-md-4 col-12">
-                                    <div class="card mb-0 shadow-sm {{ $venta->estado === 'Eliminado' ? 'opacity-50' : '' }}">
-                                        <div class="card-body compra-card-body">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div class="flex-grow-1">
-                                                    <!-- Header -->
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <h4 class="mb-0 fw-bold">
-                                                            Venta #{{ $venta->numero_folio }}
-                                                            @if($venta->estado === 'Eliminado')
-                                                                <span class="badge bg-danger ms-2">Cancelada</span>
-                                                            @endif
-                                                        </h4>
-                                                        <div class="d-flex gap-1">
-                                                            @if ($venta->estado === 'Eliminado')
-                                                                <button class="btn btn-sm btn-info"
-                                                                    wire:click="verDetalles({{ $venta->id }})"
-                                                                    title="Ver detalles">
-                                                                    <i class="fa-solid fa-eye"></i>
-                                                                </button>
-                                                            @elseif ($venta->estado === 'Completo')
-                                                                <button class="btn btn-sm btn-info"
-                                                                    wire:click="verDetalles({{ $venta->id }})"
-                                                                    title="Ver detalles">
-                                                                    <i class="fa-solid fa-eye"></i>
-                                                                </button>
-                                                                <button class="btn btn-sm btn-success"
-                                                                    wire:click="imprimirTicket({{ $venta->id }})"
-                                                                    title="Imprimir ticket">
-                                                                    <i class="fa-solid fa-print"></i>
-                                                                </button>
-                                                                @if ($venta->credito > 0)
-                                                                    <button class="btn btn-sm btn-warning"
-                                                                        wire:click="abrirModalPago({{ $venta->id }})"
-                                                                        title="Cobrar crédito">
-                                                                        <i class="fa-solid fa-money-bill"></i>
-                                                                    </button>
-                                                                @endif
-                                                            @else
-                                                                @if((int)$venta->user_id === (int)auth()->id() || auth()->user()->canManageCurrentTenant())
-                                                                    <a href="{{ route('venta', ['ventaId' => $venta->id]) }}"
-                                                                        class="btn btn-sm btn-success"
-                                                                        title="Continuar venta">
-                                                                        <i class="fa-solid fa-arrow-right"></i>
-                                                                    </a>
-                                                                @endif
-                                                                @if((int)$venta->user_id === (int)auth()->id() || auth()->user()->canManageCurrentTenant())
-                                                                    <button class="btn btn-sm btn-danger"
-                                                                        wire:click="$dispatch('confirm-delete', { id: {{ $venta->id }}, message: '¿Está seguro de eliminar la venta #{{ $venta->numero_folio }}?' })"
-                                                                        title="Cancelar">
-                                                                        <i class="fa-solid fa-trash"></i>
-                                                                    </button>
-                                                                @endif
-                                                            @endif
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Avatar Group de productos -->
-                                                    @php
-                                                        $todosItemsVenta = $venta->ventaItems;
-                                                        $maxMovilV = 8;
-                                                        $maxEscritorioV = 15;
-                                                        $totalV = $todosItemsVenta->count();
-                                                        $restantesMovilV = max(0, $totalV - $maxMovilV);
-                                                        $restantesEscritorioV = max(0, $totalV - $maxEscritorioV);
-                                                        $themeColorV = getThemeColor();
-                                                    @endphp
-                                                    <div class="avatar-group mb-1">
-                                                        {{-- Items 1-8: siempre visibles --}}
-                                                        @foreach ($todosItemsVenta->take($maxMovilV) as $item)
-                                                            <div class="avatar" style="cursor: pointer;"
-                                                                x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                <img src="{{ $item->producto->photo_url }}"
-                                                                    alt="{{ $item->producto->nombre }}"
-                                                                    data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                <span class="quantity-badge">{{ $item->cantidad_formateada }}</span>
-                                                            </div>
-                                                        @endforeach
-                                                        {{-- Badge móvil: solo en móvil cuando total > 8 --}}
-                                                        @if ($restantesMovilV > 0)
-                                                            @php
-                                                                $svgMovilV = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorV . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesMovilV . '</text></svg>';
-                                                            @endphp
-                                                            <div class="avatar avatar-more d-md-none"
-                                                                wire:click="verDetalles({{ $venta->id }})"
-                                                                title="{{ $restantesMovilV }} productos más — Ver detalles">
-                                                                <img src="data:image/svg+xml;base64,{{ base64_encode($svgMovilV) }}"
-                                                                    alt="+{{ $restantesMovilV }} más">
-                                                            </div>
-                                                        @endif
-                                                        {{-- Items 9-15: solo en escritorio --}}
-                                                        @foreach ($todosItemsVenta->slice($maxMovilV, $maxEscritorioV - $maxMovilV) as $item)
-                                                            <div class="avatar d-none d-md-inline-block" style="cursor: pointer;"
-                                                                x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                <img src="{{ $item->producto->photo_url }}"
-                                                                    alt="{{ $item->producto->nombre }}"
-                                                                    data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                <span class="quantity-badge">{{ $item->cantidad_formateada }}</span>
-                                                            </div>
-                                                        @endforeach
-                                                        {{-- Badge escritorio: solo en escritorio cuando total > 15 --}}
-                                                        @if ($restantesEscritorioV > 0)
-                                                            @php
-                                                                $svgEscritorioV = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorV . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesEscritorioV . '</text></svg>';
-                                                            @endphp
-                                                            <div class="avatar avatar-more d-none d-md-inline-block"
-                                                                wire:click="verDetalles({{ $venta->id }})"
-                                                                title="{{ $restantesEscritorioV }} productos más — Ver detalles">
-                                                                <img src="data:image/svg+xml;base64,{{ base64_encode($svgEscritorioV) }}"
-                                                                    alt="+{{ $restantesEscritorioV }} más">
-                                                            </div>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Badges de totales -->
-                                                    <div class="d-flex gap-2 flex-wrap mb-1">
-                                                        @php
-                                                            $total = $venta->efectivo + $venta->online + $venta->credito;
-                                                        @endphp
-                                                        <span class="badge bg-primary d-none d-md-inline">Total:
-                                                            Bs. {{ number_format($total, 2) }}</span>
-                                                        @if ($venta->efectivo > 0)
-                                                            <span class="badge bg-success">
-                                                                Bs. {{ number_format($venta->efectivo, 2) }}</span>
-                                                        @endif
-                                                        @if ($venta->online > 0)
-                                                            <span class="badge bg-info">
-                                                                Bs. {{ number_format($venta->online, 2) }}</span>
-                                                        @endif
-                                                        @if ($venta->credito > 0)
-                                                            <span class="badge bg-danger">
-                                                                Bs. {{ number_format($venta->credito, 2) }}</span>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Footer info -->
-                                                    <div
-                                                        class="d-flex justify-content-between align-items-center text-muted">
-                                                        <small class="d-none d-md-inline"><i
-                                                                class="fa-solid fa-user me-1"></i>{{ $venta->user->name ?? 'Usuario' }}</small>
-                                                        <small><i
-                                                                class="fa-solid fa-calendar me-1"></i>{{ $venta->created_at->format('d/m/Y H:i') }}</small>
-                                                        <small><i
-                                                                class="fa-solid fa-user-tie me-1"></i>{{ $venta->cliente->nombre ?? 'Sin cliente' }}</small>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-shopping-cart fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron ventas</p>
-                                    </div>
-                                </div>
-                            @endforelse
+                        <div class="card-footer py-1 px-3 d-flex justify-content-between align-items-center flex-wrap gap-1" style="font-size: 0.74rem;">
+                            <span class="text-truncate" style="max-width: 34%;" title="{{ $venta->user->name ?? 'Usuario' }}">
+                                <i class="fa-solid fa-user me-1 opacity-75"></i>{{ $venta->user->name ?? 'Usuario' }}
+                            </span>
+                            <span>
+                                <i class="fa-regular fa-clock me-1 opacity-75"></i>{{ $venta->created_at->format('d/m/Y H:i') }}
+                            </span>
+                            <span class="text-truncate fw-semibold" style="max-width: 36%;" title="{{ $venta->cliente->nombre ?? 'Sin cliente' }}">
+                                <i class="fa-solid fa-user-tie me-1 opacity-75"></i>{{ $venta->cliente->nombre ?? 'Sin cliente' }}
+                            </span>
                         </div>
                     </div>
                 </div>
-            </div>
+            @empty
+                <div class="col-12">
+                    <div class="card text-center py-5">
+                        <div class="card-body">
+                            <i class="fa-solid fa-shopping-cart fa-3x mb-3 text-muted opacity-50"></i>
+                            <p class="h6 text-muted mb-2">No se encontraron ventas</p>
+                            <button type="button" class="btn btn-sm btn-primary" wire:click="crearVenta">
+                                <i class="fa-solid fa-plus me-1"></i>Crear nueva venta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endforelse
         </div>
+
+        @include('partials.mobile-load-more', ['results' => $ventas, 'label' => 'ventas'])
     </div>
 
     @include('partials.paginate-bar', ['results' => $ventas, 'storageKey' => 'ventas'])
@@ -673,7 +587,7 @@
     <!-- Overlay de Pago de Crédito - Paso 1: Añadir Fondos -->
     {{-- Modal de Pago de Crédito --}}
     @if ($mostrarModalPago && $ventaAPagar)
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(255,255,255,0.95); overflow-y: auto;"
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto;"
             x-data="{
                 efectivo: {{ $montoPagoEfectivo ?? 0 }},
                 online: {{ $montoPagoOnline ?? 0 }},

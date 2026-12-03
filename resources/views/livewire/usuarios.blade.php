@@ -1,121 +1,77 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Usuarios</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    <input type="text" class="form-control text-start" placeholder="Buscar usuarios"
-                                        wire:model.live="search" style="min-width: 200px;" id="searchInput" autofocus>
-                                    <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            <input type="text" class="form-control text-start" placeholder="Buscar usuarios"
-                                wire:model.live="search" id="searchInput" autofocus>
-                            <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                    </div>
-
-                    <div class="card-body transaction-history pt-0 mt-3 pb-4">
-                        <div class="row g-2">
-                            @forelse($usuarios as $usuario)
-                                <div class="col-lg-4 col-md-6 col-sm-12">
-                                    <div class="card mb-0 shadow-sm producto-card">
-                                        <div class="card-body p-3">
-                                            <div class="d-flex align-items-start position-relative">
-                                                <!-- Botones en esquina superior derecha -->
-                                                <div class="position-absolute top-0 end-0 d-flex gap-1">
-                                                    <button class="btn btn-sm btn-warning"
-                                                        wire:click="confirmResetPin({{ $usuario->id }})"
-                                                        title="Resetear PIN y enviar por WhatsApp">
-                                                        <i class="fa-solid fa-key"></i>
-                                                    </button>
-                                                    <button class="btn btn-sm btn-primary"
-                                                        wire:click="edit({{ $usuario->id }})" title="Editar">
-                                                        <i class="fa-solid fa-pen"></i>
-                                                    </button>
-                                                    <button class="btn btn-sm btn-danger"
-                                                        wire:click="confirmDeleteUsuario({{ $usuario->id }})"
-                                                        title="Eliminar">
-                                                        <i class="fa-solid fa-trash"></i>
-                                                    </button>
-                                                </div>
-
-                                                <!-- Imagen del usuario -->
-                                                <div class="flex-shrink-0 me-3">
-                                                    @if ($usuario->imagen)
-                                                        <img src="{{ Storage::url($usuario->imagen) }}"
-                                                            alt="{{ $usuario->name }}" class="rounded-circle"
-                                                            style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #e9ecef;">
-                                                    @else
-                                                        <img src="{{ asset('assets/images/profile.png') }}"
-                                                            alt="{{ $usuario->name }}" class="rounded-circle"
-                                                            style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #e9ecef;">
-                                                    @endif
-                                                </div>
-
-                                                <!-- Información del usuario -->
-                                                <div class="flex-grow-1">
-                                                    <h6 class="mb-1 fw-semibold">{{ $usuario->name }}</h6>
-                                                    <div class="small">
-                                                        <i class="fa-solid fa-phone text-primary me-1"></i>
-                                                        <span class="text-muted">{{ $usuario->celular }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="card-footer bg-light py-2 px-3">
-                                            <div class="d-flex justify-content-between align-items-center small">
-                                                <div>
-                                                    @php
-                                                        $role = $usuario->tenants->first()?->pivot?->role ?? 'user';
-                                                    @endphp
-                                                    @if ($role === 'landlord')
-                                                        <span class="badge bg-danger">
-                                                            <i class="fa-solid fa-crown me-1"></i>Landlord
-                                                        </span>
-                                                    @elseif ($role === 'tenant')
-                                                        <span class="badge bg-primary">
-                                                            <i class="fa-solid fa-user-tie me-1"></i>Admin
-                                                        </span>
-                                                    @else
-                                                        <span class="badge bg-secondary">
-                                                            <i class="fa-solid fa-user me-1"></i>Usuario
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                                <span class="text-muted">
-                                                    <i class="fa-solid fa-calendar me-1"></i>{{ $usuario->created_at->format('d/m/Y') }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-user-slash fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron resultados</p>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Usuarios</span>
+        </h1>
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="create" title="Nuevo Usuario">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nuevo Usuario</span>
+            </button>
         </div>
     </div>
 
-    <!-- Footer fijo con paginado -->
+    <div class="ms-results-scrollable">
+        @if($usuarios->count() > 0)
+            <div class="ms-card-grid">
+                @foreach($usuarios as $usuario)
+                    @php $role = $usuario->tenants->first()?->pivot?->role ?? 'user'; @endphp
+                    <div class="ms-result-card" wire:key="usr-{{ $usuario->id }}">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ $usuario->imagen ? Storage::url($usuario->imagen) : asset('assets/images/profile.png') }}"
+                                 alt="{{ $usuario->name }}"
+                                 class="rounded-circle flex-shrink-0"
+                                 style="width: 48px; height: 48px; object-fit: cover; border: 2px solid var(--ms-primary);">
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="fw-bold text-truncate" style="font-size: 0.9rem;">{{ $usuario->name }}</div>
+                                <div class="small text-muted text-truncate">
+                                    <i class="fa-solid fa-phone me-1"></i>{{ $usuario->celular }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--ms-divider) !important;">
+                            <div>
+                                @if ($role === 'landlord')
+                                    <span class="badge bg-danger"><i class="fa-solid fa-crown me-1"></i>Landlord</span>
+                                @elseif ($role === 'tenant')
+                                    <span class="badge bg-primary"><i class="fa-solid fa-user-tie me-1"></i>Admin</span>
+                                @else
+                                    <span class="badge bg-secondary"><i class="fa-solid fa-user me-1"></i>Operador</span>
+                                @endif
+                            </div>
+
+                            <div class="d-flex gap-1">
+                                <button type="button" class="ms-micro-btn warning" wire:click="confirmResetPin({{ $usuario->id }})" title="Resetear PIN y enviar por WhatsApp">
+                                    <i class="fa-solid fa-key"></i>
+                                </button>
+                                <button type="button" class="ms-micro-btn" wire:click="edit({{ $usuario->id }})" title="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="ms-micro-btn danger" wire:click="confirmDeleteUsuario({{ $usuario->id }})" title="Eliminar">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-user-slash fa-3x mb-3 text-muted opacity-50"></i>
+                    <p class="h6 text-muted mb-2">No se encontraron usuarios</p>
+                    <button type="button" class="btn btn-sm btn-primary" wire:click="create">
+                        <i class="fa-solid fa-plus me-1"></i>Nuevo Usuario
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $usuarios, 'label' => 'usuarios'])
+    </div>
+
     @include('partials.paginate-bar', ['results' => $usuarios, 'storageKey' => 'usuarios'])
 
     <!-- Modal para Crear/Editar Usuario -->
@@ -154,7 +110,8 @@
                                             @endif
                                         </div>
                                         <input type="file" class="d-none @error('imagen') is-invalid @enderror"
-                                            wire:model="imagen" id="imagen" accept="image/*">
+                                            id="imagen" accept="image/*"
+                                            @change="window.misocioSubirImagenLivewire ? window.misocioSubirImagenLivewire($event.target, $wire, 'imagen', { maxWidth: 600, maxHeight: 600 }) : $wire.upload('imagen', $event.target.files[0])">
                                         @error('imagen')
                                             <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror

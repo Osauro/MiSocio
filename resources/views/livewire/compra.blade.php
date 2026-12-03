@@ -46,10 +46,10 @@
         <div class="row starter-main">
             <div class="col-sm-12">
                 <div class="card">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block" style="position: sticky; top: 0; z-index: 1050; background-color: white;">
+                    <div class="card-header card-no-border pb-2 d-none d-md-block" style="position: sticky; top: 0; z-index: 20; background-color: var(--ms-surface-elevated);">
                         <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <h3 class="d-none d-md-block mb-0">Compra #{{ $compra->numero_folio }}</h3>
-                            <div class="d-flex gap-2">`
+                            <div class="d-flex gap-2">
                                 <button wire:click="cancelarCompra" class="btn btn-secondary">
                                     <i class="fa-solid fa-times me-1"></i>
                                     <span class="d-none d-md-inline">Cancelar</span>
@@ -270,7 +270,7 @@
 
     <!-- Modal Paso 1: Fecha de Compra -->
     @if($pasoActual === 1)
-    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.98); overflow-y: auto; z-index: 9999;">
+    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto; z-index: 9999;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-primary text-white">
@@ -310,7 +310,7 @@
 
     <!-- Modal Paso 2: Selección de Proveedor -->
     @if($pasoActual === 2)
-    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.98); overflow-y: auto; z-index: 9999;">
+    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto; z-index: 9999;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-primary text-white">
@@ -409,7 +409,7 @@
 
     <!-- Modal Paso 3: Añadir Saldo a Caja -->
     @if($pasoActual === 3)
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(255,255,255,0.95); overflow-y: auto;">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-primary text-white">
@@ -490,7 +490,7 @@
 
     <!-- Modal Paso 4: Procesar Pago -->
     @if($pasoActual === 4 && !$procesandoPago)
-    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.98); overflow-y: auto; z-index: 9999;">
+    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto; z-index: 9999;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
             <div class="modal-content shadow-lg">
                 <div class="modal-header bg-success text-white">
@@ -565,7 +565,7 @@
 
     <!-- Modal: Procesando Pago -->
     @if($procesandoPago)
-    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.98); overflow-y: auto; z-index: 9999;">
+    <div class="modal fade show d-block" tabindex="-1" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto; z-index: 9999;">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
             <div class="modal-content shadow-lg border-0">
                 <div class="modal-body py-5">
@@ -781,6 +781,13 @@
                         nuevoProveedorNombre.focus();
                     }
                 }, 50);
+            });
+
+            // Al finalizar compra con auto-impresión DS Printer: redirigir tras lanzar print://
+            $wire.on('abrir-ticket-compra-y-redirigir', () => {
+                setTimeout(() => {
+                    window.location.href = '{{ route("compras") }}';
+                }, 500);
             });
         </script>
     @endscript

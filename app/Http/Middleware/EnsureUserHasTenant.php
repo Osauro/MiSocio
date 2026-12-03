@@ -29,19 +29,29 @@ class EnsureUserHasTenant
             return $next($request);
         }
 
-        // Verificar que el usuario tenga al menos un tenant asignado usando DB directo
-        $tieneTenant = DB::table('tenant_user')
+        // Verificar que el usuario tenga al menos un tenant ACTIVO propio (aplica también a Landlord)
+        $tieneTenantActivo = DB::table('tenant_user')
             ->where('user_id', $user->id)
+            ->where('is_active', true)
             ->exists();
 
-        if (!$tieneTenant) {
-            // Si no tiene tenants, redirigir a crear tienda (aplica a TODOS los usuarios, incluido super admin)
+        if (!$tieneTenantActivo) {
+            session()->forget('current_tenant_id');
+            if ($user->isSuperAdmin()) {
+                return redirect()->route('admin.dashboard')
+                    ->with('warning', 'No tienes tiendas propias activas. Como Landlord solo puedes ingresar a tenants que te pertenecen.');
+            }
             return redirect()->route('suscripcion.create')->with('info', 'Necesitas crear tu primera tienda para continuar.');
         }
 
-        // Asegurar que haya un tenant actual en la sesión
+        // Si la sesión apunta a un tenant que no pertenece activamente al usuario, descartarlo
+        $sessionTenantId = session('current_tenant_id');
+        if ($sessionTenantId && !$user->belongsToActiveTenant((int) $sessionTenantId)) {
+            session()->forget('current_tenant_id');
+        }
+
+        // Asegurar que haya un tenant actual propio y activo en la sesión
         if (!$user->currentTenant()) {
-            // Si no hay tenant actual, intentar establecer el primero disponible
             $firstTenantId = DB::table('tenant_user')
                 ->where('user_id', $user->id)
                 ->where('is_active', true)

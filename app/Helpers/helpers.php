@@ -118,7 +118,7 @@ if (!function_exists('isTenantAdmin')) {
      */
     function isTenantAdmin(): bool
     {
-        return currentUserRole() === 'tenant';
+        return in_array(currentUserRole(), ['tenant', 'tenant_admin'], true);
     }
 }
 
@@ -137,10 +137,8 @@ if (!function_exists('isUser')) {
 if (!function_exists('canManageTenant')) {
     /**
      * Verificar si el usuario puede administrar el tenant actual.
-     * Tienen acceso completo a: productos, categorías, usuarios, clientes, configuraciones.
-     *
-     * Super Admins pueden administrar cualquier tenant.
-     * Usuarios con rol 'tenant' pueden administrar su tenant asignado.
+     * Requiere pertenecer activamente al tenant con rol administrador ('tenant'),
+     * incluso para el usuario Super Admin (Landlord).
      *
      * @return bool
      */

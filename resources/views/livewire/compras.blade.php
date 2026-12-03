@@ -1,215 +1,155 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Compras</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    @if($fecha_inicio && $fecha_fin)
-                                        <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                            <i class="fa-solid fa-times"></i>
-                                        </button>
-                                    @else
-                                        <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                            <i class="fa-solid fa-calendar-days"></i>
-                                        </button>
-                                    @endif
-                                    <input type="text" class="form-control text-start" placeholder="Buscar compra..."
-                                        wire:model.live="search" style="min-width: 200px;" id="searchInput" autofocus>
-                                    <button type="button" class="btn btn-outline-secondary" title="Importar compra por QR"
-                                        x-on:click="$dispatch('abrir-importar-qr')">
-                                        <i class="fa-solid fa-qrcode"></i>
+    {{-- Action Bar estilo FADI --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <span>Compras</span>
+        </h1>
+
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn" title="Importar compra por QR"
+                    x-on:click="$dispatch('abrir-importar-qr')">
+                <i class="fa-solid fa-qrcode text-primary"></i>
+                <span class="d-none d-sm-inline">Importar QR</span>
+            </button>
+            @if(canManageTenant())
+                <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="crearCompra" title="Nueva Compra">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="d-none d-sm-inline">Nueva Compra</span>
+                </button>
+            @endif
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        <div class="row g-2">
+            @forelse($compras as $compra)
+                @php
+                    $esCancelada = $compra->estado === 'Eliminado';
+                    $esPendiente = $compra->estado === 'Pendiente';
+                    $todosItemsCompra = $compra->compraItems;
+                    $maxItems = 8;
+                    $totalItems = $todosItemsCompra->count();
+                    $restantes = max(0, $totalItems - $maxItems);
+                    $total = $compra->efectivo + $compra->credito;
+                @endphp
+                <div class="col-12 col-md-6 col-xl-4" wire:key="compra-{{ $compra->id }}">
+                    <div class="card compra-card-item mb-0 {{ $esCancelada ? 'is-cancelled' : '' }}">
+                        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="fw-bold" style="font-size: 0.94rem;">Compra #{{ $compra->numero_folio }}</span>
+                                @if($esCancelada)
+                                    <span class="badge bg-danger">Cancelada</span>
+                                @elseif($esPendiente)
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                @endif
+                            </div>
+
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                @if ($esCancelada)
+                                    <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $compra->id }})" title="Ver detalles">
+                                        <i class="fa-solid fa-eye"></i>
                                     </button>
-                                    @if(canManageTenant())
-                                    <button class="btn btn-primary" wire:click="crearCompra"><i class="fa-solid fa-plus"></i></button>
+                                @elseif ($compra->estado === 'Completo')
+                                    <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $compra->id }})" title="Ver detalles">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="ms-micro-btn success" wire:click="imprimirTicket({{ $compra->id }})" title="Imprimir ticket (DS Printer)">
+                                        <i class="fa-solid fa-print"></i>
+                                    </button>
+                                    @if ($compra->credito > 0)
+                                        <button type="button" class="ms-micro-btn warning" wire:click="abrirModalPago({{ $compra->id }})" title="Pagar crédito">
+                                            <i class="fa-solid fa-money-bill"></i>
+                                        </button>
                                     @endif
-                                </div>
+                                @else
+                                    <a href="{{ route('compra', ['compraId' => $compra->id]) }}" class="ms-micro-btn success" title="Continuar compra">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                    <button type="button" class="ms-micro-btn danger"
+                                        wire:click="$dispatch('confirm-delete', { id: {{ $compra->id }}, message: '¿Está seguro de eliminar la compra #{{ $compra->numero_folio }}?' })"
+                                        title="Cancelar">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                @endif
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            @if($fecha_inicio && $fecha_fin)
-                                <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
-                            @else
-                                <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                </button>
-                            @endif
-                            <input type="text" class="form-control text-start" placeholder="Buscar compra..."
-                                wire:model.live="search" id="searchInput" autofocus>
-                            <button type="button" class="btn btn-outline-secondary" title="Importar compra por QR"
-                                x-on:click="$dispatch('abrir-importar-qr')">
-                                <i class="fa-solid fa-qrcode"></i>
-                            </button>
-                            @if(canManageTenant())
-                            <button class="btn btn-primary" wire:click="crearCompra"><i class="fa-solid fa-plus"></i></button>
-                            @endif
+                        <div class="card-body py-2 px-3 d-flex flex-column justify-content-between gap-2">
+                            <div class="venta-items-group">
+                                @forelse ($todosItemsCompra->take($maxItems) as $item)
+                                    <div class="venta-item-wrap" style="cursor: pointer;"
+                                         x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
+                                         title="{{ $item->producto->nombre ?? 'Producto' }} ({{ $item->cantidad_formateada }}) — Clic para ver Kardex">
+                                        <img class="venta-item-img"
+                                             src="{{ $item->producto->photo_url ?? asset('assets/images/product-placeholder.svg') }}"
+                                             alt="{{ $item->producto->nombre ?? 'Producto' }}"
+                                             data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
+                                        <span class="venta-item-qty">{{ $item->cantidad_formateada }}</span>
+                                    </div>
+                                @empty
+                                    <span class="small text-muted fst-italic">Sin productos agregados</span>
+                                @endforelse
+
+                                @if ($restantes > 0)
+                                    <button type="button" class="venta-ghost-circle" wire:click="verDetalles({{ $compra->id }})"
+                                            title="{{ $restantes }} productos más — Ver detalles">
+                                        +{{ $restantes }}
+                                    </button>
+                                @endif
+                            </div>
+
+                            <div class="ms-card-badges">
+                                <span class="ms-card-badge ms-badge-total">
+                                    <span>Total</span>
+                                    <strong>Bs. {{ number_format($total, 2) }}</strong>
+                                </span>
+                                @if ($compra->efectivo > 0)
+                                    <span class="ms-card-badge ms-badge-efectivo" title="Efectivo">
+                                        <i class="fa-solid fa-money-bill-wave"></i>
+                                        <span>{{ number_format($compra->efectivo, 2) }}</span>
+                                    </span>
+                                @endif
+                                @if ($compra->credito > 0)
+                                    <span class="ms-card-badge ms-badge-credito" title="Crédito pendiente">
+                                        <i class="fa-solid fa-clock"></i>
+                                        <span>{{ number_format($compra->credito, 2) }}</span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="card-body transaction-history pt-0 mt-1 pb-1">
-                        <div class="row g-2">
-                            @forelse($compras as $compra)
-                                <div class="col-md-4 col-12">
-                                    <div class="card mb-0 shadow-sm {{ $compra->estado === 'Eliminado' ? 'opacity-50' : '' }}">
-                                        <div class="card-body compra-card-body">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div class="flex-grow-1">
-                                                    <!-- Header -->
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <h4 class="mb-0 fw-bold">
-                                                            Compra #{{ $compra->numero_folio }}
-                                                            @if($compra->estado === 'Eliminado')
-                                                                <span class="badge bg-danger ms-2">Cancelada</span>
-                                                            @endif
-                                                        </h4>
-                                                        <div class="d-flex gap-1">
-                                                            @if ($compra->estado === 'Eliminado')
-                                                                <button class="btn btn-sm btn-info"
-                                                                    wire:click="verDetalles({{ $compra->id }})"
-                                                                    title="Ver detalles">
-                                                                    <i class="fa-solid fa-eye"></i>
-                                                                </button>
-                                                            @elseif ($compra->estado === 'Completo')
-                                                                <button class="btn btn-sm btn-info"
-                                                                    wire:click="verDetalles({{ $compra->id }})"
-                                                                    title="Ver detalles">
-                                                                    <i class="fa-solid fa-eye"></i>
-                                                                </button>
-                                                                @if ($compra->credito > 0)
-                                                                    <button class="btn btn-sm btn-warning"
-                                                                        wire:click="abrirModalPago({{ $compra->id }})"
-                                                                        title="Pagar crédito">
-                                                                        <i class="fa-solid fa-money-bill"></i>
-                                                                    </button>
-                                                                @endif
-                                                            @else
-                                                                <a href="{{ route('compra', ['compraId' => $compra->id]) }}"
-                                                                    class="btn btn-sm btn-success"
-                                                                    title="Continuar compra">
-                                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                                </a>
-                                                                <button class="btn btn-sm btn-danger"
-                                                                    wire:click="$dispatch('confirm-delete', { id: {{ $compra->id }}, message: '¿Está seguro de eliminar la compra #{{ $compra->numero_folio }}?' })"
-                                                                    title="Cancelar">
-                                                                    <i class="fa-solid fa-trash"></i>
-                                                                </button>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Avatar Group de productos -->
-                                                    @php
-                                                        $todosItemsCompra = $compra->compraItems;
-                                                        $maxMovilC = 8;
-                                                        $maxEscritorioC = 15;
-                                                        $totalC = $todosItemsCompra->count();
-                                                        $restantesMovilC = max(0, $totalC - $maxMovilC);
-                                                        $restantesEscritorioC = max(0, $totalC - $maxEscritorioC);
-                                                        $themeColorC = getThemeColor();
-                                                    @endphp
-                                                    <div class="avatar-group mb-1">
-                                                        {{-- Items 1-8: siempre visibles --}}
-                                                        @foreach ($todosItemsCompra->take($maxMovilC) as $item)
-                                                            <div class="avatar" style="cursor: pointer;"
-                                                                x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                <img src="{{ $item->producto->photo_url }}"
-                                                                    alt="{{ $item->producto->nombre }}"
-                                                                    data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                <span class="quantity-badge">{{ $item->cantidad_formateada }}</span>
-                                                            </div>
-                                                        @endforeach
-                                                        {{-- Badge móvil: solo en móvil cuando total > 8 --}}
-                                                        @if ($restantesMovilC > 0)
-                                                            @php
-                                                                $svgMovilC = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorC . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesMovilC . '</text></svg>';
-                                                            @endphp
-                                                            <div class="avatar avatar-more d-md-none"
-                                                                wire:click="verDetalles({{ $compra->id }})"
-                                                                title="{{ $restantesMovilC }} productos más — Ver detalles">
-                                                                <img src="data:image/svg+xml;base64,{{ base64_encode($svgMovilC) }}"
-                                                                    alt="+{{ $restantesMovilC }} más">
-                                                            </div>
-                                                        @endif
-                                                        {{-- Items 9-15: solo en escritorio --}}
-                                                        @foreach ($todosItemsCompra->slice($maxMovilC, $maxEscritorioC - $maxMovilC) as $item)
-                                                            <div class="avatar d-none d-md-inline-block" style="cursor: pointer;"
-                                                                x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                <img src="{{ $item->producto->photo_url }}"
-                                                                    alt="{{ $item->producto->nombre }}"
-                                                                    data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                <span class="quantity-badge">{{ $item->cantidad_formateada }}</span>
-                                                            </div>
-                                                        @endforeach
-                                                        {{-- Badge escritorio: solo en escritorio cuando total > 15 --}}
-                                                        @if ($restantesEscritorioC > 0)
-                                                            @php
-                                                                $svgEscritorioC = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorC . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesEscritorioC . '</text></svg>';
-                                                            @endphp
-                                                            <div class="avatar avatar-more d-none d-md-inline-block"
-                                                                wire:click="verDetalles({{ $compra->id }})"
-                                                                title="{{ $restantesEscritorioC }} productos más — Ver detalles">
-                                                                <img src="data:image/svg+xml;base64,{{ base64_encode($svgEscritorioC) }}"
-                                                                    alt="+{{ $restantesEscritorioC }} más">
-                                                            </div>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Badges de totales -->
-                                                    <div class="d-flex gap-2 flex-wrap mb-1">
-                                                        @php
-                                                            $total = $compra->efectivo + $compra->credito;
-                                                        @endphp
-                                                        <span class="badge bg-primary d-none d-md-inline">Total:
-                                                            Bs. {{ number_format($total, 2) }}</span>
-                                                        @if ($compra->efectivo > 0)
-                                                            <span class="badge bg-success">
-                                                                Bs. {{ number_format($compra->efectivo, 2) }}</span>
-                                                        @endif
-                                                        @if ($compra->credito > 0)
-                                                            <span class="badge bg-danger">
-                                                                Bs. {{ number_format($compra->credito, 2) }}</span>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Footer info -->
-                                                    <div
-                                                        class="d-flex justify-content-between align-items-center text-muted">
-                                                        <small class="d-none d-md-inline"><i
-                                                                class="fa-solid fa-user me-1"></i>{{ $compra->user->name ?? 'Usuario' }}</small>
-                                                        <small><i
-                                                                class="fa-solid fa-calendar me-1"></i>{{ $compra->created_at->format('d/m/Y H:i') }}</small>
-                                                        <small><i
-                                                                class="fa-solid fa-truck me-1"></i>{{ $compra->proveedor->nombre ?? 'Sin proveedor' }}</small>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-cart-shopping fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron compras</p>
-                                    </div>
-                                </div>
-                            @endforelse
+                        <div class="card-footer py-1 px-3 d-flex justify-content-between align-items-center flex-wrap gap-1" style="font-size: 0.74rem;">
+                            <span class="text-truncate" style="max-width: 34%;" title="{{ $compra->user->name ?? 'Usuario' }}">
+                                <i class="fa-solid fa-user me-1 opacity-75"></i>{{ $compra->user->name ?? 'Usuario' }}
+                            </span>
+                            <span>
+                                <i class="fa-regular fa-clock me-1 opacity-75"></i>{{ $compra->created_at->format('d/m/Y H:i') }}
+                            </span>
+                            <span class="text-truncate fw-semibold" style="max-width: 36%;" title="{{ $compra->proveedor->nombre ?? 'Sin proveedor' }}">
+                                <i class="fa-solid fa-truck me-1 opacity-75"></i>{{ $compra->proveedor->nombre ?? 'Sin proveedor' }}
+                            </span>
                         </div>
                     </div>
                 </div>
-            </div>
+            @empty
+                <div class="col-12">
+                    <div class="card text-center py-5">
+                        <div class="card-body">
+                            <i class="fa-solid fa-basket-shopping fa-3x mb-3 text-muted opacity-50"></i>
+                            <p class="h6 text-muted mb-2">No se encontraron compras</p>
+                            @if(canManageTenant())
+                                <button type="button" class="btn btn-sm btn-primary" wire:click="crearCompra">
+                                    <i class="fa-solid fa-plus me-1"></i>Crear nueva compra
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforelse
         </div>
+
+        @include('partials.mobile-load-more', ['results' => $compras, 'label' => 'compras'])
     </div>
 
     @include('partials.paginate-bar', ['results' => $compras, 'storageKey' => 'compras'])
@@ -587,7 +527,7 @@
 
     <!-- Overlay de Pago de Crédito - Paso 1: Añadir Fondos -->
     @if ($mostrarModalPago && $compraAPagar && $pasoPago === 1)
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(255,255,255,0.95); overflow-y: auto;">
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto;">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
                 <div class="modal-content shadow-lg">
                     <div class="modal-header bg-warning text-dark">
@@ -677,7 +617,7 @@
 
     <!-- Overlay de Pago de Crédito - Paso 2: Ingresar Monto -->
     @if ($mostrarModalPago && $compraAPagar && $pasoPago === 2)
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(255,255,255,0.95); overflow-y: auto;">
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto;">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
                 <div class="modal-content shadow-lg">
                     <div class="modal-header bg-warning text-dark">
@@ -781,7 +721,7 @@
 
     <!-- Overlay de Pago de Crédito - Paso 3: Procesando -->
     @if ($mostrarModalPago && $compraAPagar && $pasoPago === 3)
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(255,255,255,0.95); overflow-y: auto;">
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.58); backdrop-filter: blur(4px); overflow-y: auto;">
             <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
                 <div class="modal-content shadow-lg border-0">
                     <div class="modal-body py-5">

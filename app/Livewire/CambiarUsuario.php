@@ -17,10 +17,27 @@ class CambiarUsuario extends Component
 
     public function open(): void
     {
-        $tenantId = currentTenantId();
+        if (!canManageTenant()) {
+            $this->showOverlay = false;
+            $this->usuarios = [];
+            return;
+        }
 
-        $this->usuarios = User::whereHas('tenants', function ($q) use ($tenantId) {
-                $q->where('tenants.id', $tenantId)->where('tenant_user.is_active', true);
+        if ($this->showOverlay) {
+            return;
+        }
+
+        $tenantId = currentTenantId();
+        if (!$tenantId) {
+            return;
+        }
+
+        // Listar únicamente operadores/cajeros activos de la tienda (nunca otros admins ni Landlord)
+        $this->usuarios = User::where('is_super_admin', false)
+            ->whereHas('tenants', function ($q) use ($tenantId) {
+                $q->where('tenants.id', $tenantId)
+                    ->where('tenant_user.is_active', true)
+                    ->where('tenant_user.role', 'user');
             })
             ->with(['tenants' => function ($q) use ($tenantId) {
                 $q->where('tenants.id', $tenantId);
@@ -37,23 +54,42 @@ class CambiarUsuario extends Component
             ->toArray();
 
         $this->showOverlay = true;
-
-        if (count($this->usuarios) === 1) {
-            $this->cambiarA($this->usuarios[0]['id']);
-        }
     }
 
     public function cambiarA(int $id): void
     {
-        $user = User::find($id);
-        if (!$user) return;
+        if (!canManageTenant()) {
+            $this->showOverlay = false;
+            return;
+        }
 
         $tenantId = currentTenantId();
+        if (!$tenantId || $id === Auth::id()) {
+            return;
+        }
+
+        // Solo permitir cambiar a operadores activos de la misma tienda (nunca a otros admins ni Landlord)
+        $user = User::where('id', $id)
+            ->where('is_super_admin', false)
+            ->whereHas('tenants', function ($q) use ($tenantId) {
+                $q->where('tenants.id', $tenantId)
+                    ->where('tenant_user.is_active', true)
+                    ->where('tenant_user.role', 'user');
+            })
+            ->first();
+
+        if (!$user) {
+            return;
+        }
+
         Auth::login($user);
+        if (request()->hasSession()) {
+            request()->session()->regenerate();
+        }
         session(['current_tenant_id' => $tenantId]);
 
         $this->showOverlay = false;
-        $this->redirect(route('ventas'));
+        $this->redirect(ventasHabilitados() ? route('ventas') : route('habitaciones'));
     }
 
     public function close(): void

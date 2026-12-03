@@ -11,11 +11,11 @@
     <meta name="author" content="MiSocio" />
     <title>@yield('title', config('app.name', 'MiSocio'))</title>
     <!-- Favicon icon-->
-    <link rel="icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon" />
-    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.png') }}" type="image/x-icon" />
+    <link rel="icon" href="{{ asset('assets/images/icon-192.png') }}" type="image/png" />
+    <link rel="shortcut icon" href="{{ asset('assets/images/icon-192.png') }}" type="image/png" />
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/assets/images/misocio_bg.png" />
+    <link rel="apple-touch-icon" href="/assets/images/icon-192.png" />
     <link rel="apple-touch-startup-image" href="/assets/images/misocio_bg.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -57,8 +57,24 @@
         :root {
             --theme-default: {{ $landlordThemeColor }};
             --primary-color: {{ $landlordThemeColor }};
+            --ms-primary: {{ $landlordThemeColor }};
+            --ms-primary-gradient: linear-gradient(135deg, {{ $landlordThemeColor }} 0%, {{ $landlordThemeColor }}dd 100%);
+            --ms-primary-glow: {{ $landlordThemeColor }}35;
+            --ms-surface: #ffffff;
+            --ms-surface-elevated: #f8fafc;
+            --ms-surface-hover: #eef2f6;
+            --ms-card-border: #e2e8f0;
+            --ms-text-main: #0f172a;
+            --ms-text-muted: #526071;
+            --ms-text-subtle: #8b97a8;
+            --ms-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
             --livewire-progress-bar-color: {{ $landlordThemeColor }} !important;
         }
+        .swal2-above-overlay, .swal2-container { z-index: 20050 !important; }
+        .ms-mobile-load-more-container { display: none; padding: 12px 0 18px 0; }
+        @media (max-width: 991.98px) { .ms-mobile-load-more-container { display: block; } }
+        .ms-load-more-card { background: var(--ms-surface); border: 1px solid var(--ms-card-border); border-radius: 14px; padding: 12px 14px; text-align: center; }
+        .ms-btn-load-more { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 16px; border-radius: 10px; border: none; background: var(--ms-primary-gradient); color: #fff; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
     </style>
     <script>
         // Forzar inline style con prioridad 'important' para ganar sobre cualquier hoja de estilos
@@ -158,7 +174,8 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- Custom JS -->
-    <script src="{{ asset('assets/js/custom.js') }}"></script>
+    <script src="{{ asset('assets/js/custom.js') }}?v=2"></script>
+    <script src="{{ asset('assets/js/misocio-ux.js') }}?v=2"></script>
 
     @stack('scripts')
 
@@ -192,7 +209,7 @@
         display:none;align-items:center;justify-content:space-between;gap:12px;
         box-shadow:0 -2px 12px rgba(0,0,0,0.3);font-family:inherit;">
         <div style="display:flex;align-items:center;gap:10px;">
-            <img src="/assets/images/favicon.png" style="width:32px;height:32px;border-radius:6px;">
+            <img src="/assets/images/icon-192.png" alt="MiSocio" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
             <div>
                 <div style="font-weight:700;font-size:.95rem;">Instalar MiSocio</div>
                 <div style="font-size:.78rem;opacity:.85;">Accede más rápido desde tu dispositivo</div>

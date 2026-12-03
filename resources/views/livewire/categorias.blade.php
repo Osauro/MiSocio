@@ -1,92 +1,71 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Categorías</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    <input type="text" class="form-control text-start" placeholder="Buscar categorías"
-                                        wire:model.live="search" style="min-width: 200px;" id="searchInput" autofocus>
-                                    <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            <input type="text" class="form-control text-start" placeholder="Buscar categorías"
-                                wire:model.live="search" id="searchInput" autofocus>
-                            <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                    </div>
-
-                    <div class="card-body transaction-history pt-0 mt-3 pb-4">
-                        <div class="row g-2">
-                            @forelse($categorias as $categoria)
-                                <div class="col-lg-4 col-md-6 col-sm-12">
-                                    <div class="card mb-0 shadow-sm producto-card">
-                                        <div class="card-body p-3">
-                                            <div class="d-flex align-items-start position-relative">
-                                                <!-- Botones en esquina superior derecha -->
-                                                <div class="position-absolute top-0 end-0 d-flex gap-1">
-                                                    <button class="btn btn-sm btn-primary"
-                                                        wire:click="edit({{ $categoria->id }})" title="Editar">
-                                                        <i class="fa-solid fa-pen"></i>
-                                                    </button>
-                                                    <button class="btn btn-sm btn-danger"
-                                                        wire:click="confirmDeleteCategoria({{ $categoria->id }})"
-                                                        title="Eliminar">
-                                                        <i class="fa-solid fa-trash"></i>
-                                                    </button>
-                                                </div>
-
-                                                <!-- Imagen de la categoría -->
-                                                <div class="flex-shrink-0 me-3">
-                                                    @if ($categoria->imagen)
-                                                        <img src="{{ Storage::url($categoria->imagen) }}"
-                                                            alt="{{ $categoria->nombre }}" class="rounded"
-                                                            style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #e9ecef;">
-                                                    @else
-                                                        <div class="bg-light d-flex align-items-center justify-content-center rounded"
-                                                            style="width: 60px; height: 60px; border: 2px solid #e9ecef;">
-                                                            <i class="fa-solid fa-layer-group fa-2x text-muted"></i>
-                                                        </div>
-                                                    @endif
-                                                </div>
-
-                                                <!-- Información de la categoría -->
-                                                <div class="flex-grow-1">
-                                                    <h6 class="mb-1 fw-semibold">{{ $categoria->nombre }}</h6>
-                                                    <div class="small">
-                                                        <i class="fa-solid fa-box text-primary me-1"></i>
-                                                        <span class="text-muted">{{ $categoria->productos_count ?? 0 }} producto(s)</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-folder-open fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron resultados</p>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Categorías</span>
+        </h1>
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="create" title="Nueva Categoría">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nueva Categoría</span>
+            </button>
         </div>
     </div>
 
-    <!-- Footer fijo con paginado -->
+    <div class="ms-results-scrollable">
+        @if($categorias->count() > 0)
+            <div class="ms-card-grid">
+                @foreach($categorias as $categoria)
+                    <div class="ms-result-card" wire:key="cat-{{ $categoria->id }}">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                @if ($categoria->imagen)
+                                    <img src="{{ Storage::url($categoria->imagen) }}" alt="{{ $categoria->nombre }}"
+                                         class="rounded-3 flex-shrink-0"
+                                         style="width: 52px; height: 52px; object-fit: cover; border: 1px solid var(--ms-card-border);">
+                                @else
+                                    <div class="ms-card-avatar" style="width: 52px; height: 52px; font-size: 1.2rem;">
+                                        <i class="fa-solid fa-layer-group"></i>
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-truncate" style="font-size: 0.92rem;" title="{{ $categoria->nombre }}">
+                                        {{ $categoria->nombre }}
+                                    </div>
+                                    <span class="ms-chip mt-1">
+                                        <i class="fa-solid fa-box text-primary"></i>
+                                        {{ $categoria->productos_count ?? 0 }} producto(s)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button" class="ms-micro-btn" wire:click="edit({{ $categoria->id }})" title="Editar">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="ms-micro-btn danger" wire:click="confirmDeleteCategoria({{ $categoria->id }})" title="Eliminar">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-folder-open fa-3x mb-3 text-muted opacity-50"></i>
+                    <p class="h6 text-muted mb-2">No se encontraron categorías</p>
+                    <button type="button" class="btn btn-sm btn-primary" wire:click="create">
+                        <i class="fa-solid fa-plus me-1"></i>Nueva Categoría
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $categorias, 'label' => 'categorías'])
+    </div>
+
     @include('partials.paginate-bar', ['results' => $categorias, 'storageKey' => 'categorias'])
 
     <!-- Modal para Crear/Editar Categoría -->
@@ -125,7 +104,8 @@
                                             @endif
                                         </div>
                                         <input type="file" class="d-none @error('imagen') is-invalid @enderror"
-                                            wire:model="imagen" id="imagen" accept="image/*">
+                                            id="imagen" accept="image/*"
+                                            @change="window.misocioSubirImagenLivewire ? window.misocioSubirImagenLivewire($event.target, $wire, 'imagen', { maxWidth: 800, maxHeight: 800 }) : $wire.upload('imagen', $event.target.files[0])">
                                         @error('imagen')
                                             <div class="invalid-feedback d-block mt-2">{{ $message }}</div>
                                         @enderror

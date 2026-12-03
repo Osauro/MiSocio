@@ -257,11 +257,22 @@ class Venta extends Component
                     $this->agregarProducto($unico['id']);
                     $this->buscar = '';
                     $this->productosEncontrados = [];
+                    $this->dispatch('clear-global-search');
                 }
             }
         } else {
             $this->productosEncontrados = [];
         }
+    }
+
+    #[On('global-search')]
+    public function onGlobalSearch(string $query = ''): void
+    {
+        if ((string) $this->buscar === $query) {
+            return;
+        }
+        $this->buscar = $query;
+        $this->updatedBuscar();
     }
 
     public function agregarProducto($productoId)
@@ -1078,22 +1089,23 @@ class Venta extends Component
 
             $this->toast('success', 'Venta completada exitosamente');
 
-            // Imprimir ticket automáticamente si está configurado
+            // Imprimir ticket automáticamente vía DS Printer (UniversalJob v3) si está configurado
             $config = TenantConfig::getOrCreateForTenant(currentTenantId());
             if ($config->impresion_auto_venta) {
                 $ventaCompleta = VentaModel::with([
                     'cliente', 'user',
                     'ventaItems.producto' => fn($q) => $q->withTrashed(),
                 ])->find($this->venta->id);
-                /** @var \App\Services\EscposPrinterService $svc */
-                $svc = app(\App\Services\EscposPrinterService::class);
-                $job = $svc->buildVentaJob($ventaCompleta, $config);
-                if ($job) {
-                    $this->dispatch('enviar-a-agente',
-                        agentUrl:   config('print_agent.base_url'),
-                        job:        $job,
-                        successMsg: 'Venta #' . $ventaCompleta->numero_folio . ' enviada a imprimir'
-                    );
+                if ($ventaCompleta) {
+                    $built = app(\App\Services\DsPrinterService::class)->buildJobVenta($ventaCompleta, $config);
+                    if (!empty($built['ok']) && !empty($built['uri'])) {
+                        $this->dispatch('print-agent',
+                            uri:        $built['uri'],
+                            printer:    $built['printer'] ?? '',
+                            paper:      $built['paper'] ?? '80mm',
+                            successMsg: 'Venta #' . $ventaCompleta->numero_folio . ' enviada a DS Printer'
+                        );
+                    }
                 }
             }
             if (!empty($config->greenapi_notif_ventas)) {

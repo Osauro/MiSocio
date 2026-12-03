@@ -182,10 +182,21 @@ class Compra extends Component
                 $this->agregarProducto($unico['id']);
                 $this->buscar = '';
                 $this->productosEncontrados = [];
+                $this->dispatch('clear-global-search');
             }
         } else {
             $this->productosEncontrados = [];
         }
+    }
+
+    #[On('global-search')]
+    public function onGlobalSearch(string $query = ''): void
+    {
+        if ((string) $this->buscar === $query) {
+            return;
+        }
+        $this->buscar = $query;
+        $this->updatedBuscar();
     }
 
     public function agregarProducto($productoId)
@@ -233,6 +244,7 @@ class Compra extends Component
 
         $this->buscar = '';
         $this->productosEncontrados = [];
+        $this->dispatch('clear-global-search');
 
         // Devolver el foco al buscador
         $this->dispatch('focusBuscador');
@@ -842,9 +854,10 @@ class Compra extends Component
 
             $this->toast('success', 'Compra completada exitosamente');
 
+            $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
+
             // Notificación WhatsApp al grupo/propietario
             try {
-                $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
                 if (!empty($config->greenapi_notif_ventas)) {
                     $compraNotif = CompraModel::with(['compraItems', 'proveedor', 'user'])->find($this->compra->id);
                     if ($compraNotif) {
@@ -852,6 +865,27 @@ class Compra extends Component
                     }
                 }
             } catch (\Throwable) {}
+
+            // Imprimir ticket automáticamente vía DS Printer si está configurado
+            if ($config->impresion_auto_compra) {
+                $compraCompleta = CompraModel::with([
+                    'proveedor', 'user',
+                    'compraItems.producto' => fn($q) => $q->withTrashed(),
+                ])->find($this->compra->id);
+                if ($compraCompleta) {
+                    $built = app(\App\Services\DsPrinterService::class)->buildJobCompra($compraCompleta, $config);
+                    if (!empty($built['ok']) && !empty($built['uri'])) {
+                        $this->dispatch('print-agent',
+                            uri:        $built['uri'],
+                            printer:    $built['printer'] ?? '',
+                            paper:      $built['paper'] ?? '80mm',
+                            successMsg: 'Compra #' . ($compraCompleta->numero_folio ?? $compraCompleta->id) . ' enviada a DS Printer'
+                        );
+                        $this->dispatch('abrir-ticket-compra-y-redirigir');
+                        return;
+                    }
+                }
+            }
 
             // Redirigir a la lista de compras
             return redirect()->route('compras');

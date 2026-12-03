@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasPushSubscriptions;
 
     /**
      * Los atributos asignables en masa.
@@ -68,7 +69,7 @@ class User extends Authenticatable
         $tenantId = session('current_tenant_id');
 
         if (!$tenantId) {
-            // Usar el primer tenant activo como predeterminado
+            // Usar el primer tenant activo perteneciente al usuario como predeterminado
             $firstTenant = $this->tenants()->wherePivot('is_active', true)->first();
             if ($firstTenant) {
                 session(['current_tenant_id' => $firstTenant->id]);
@@ -77,7 +78,22 @@ class User extends Authenticatable
             return null;
         }
 
-        return $this->tenants()->where('tenants.id', $tenantId)->first();
+        // Solo resolver tenants a los que el usuario pertenece activamente (aplica también a Landlord)
+        return $this->tenants()
+            ->where('tenants.id', $tenantId)
+            ->wherePivot('is_active', true)
+            ->first();
+    }
+
+    /**
+     * Verificar si el usuario pertenece activamente a un tenant dado.
+     */
+    public function belongsToActiveTenant(int $tenantId): bool
+    {
+        return $this->tenants()
+            ->where('tenants.id', $tenantId)
+            ->wherePivot('is_active', true)
+            ->exists();
     }
 
     /**
@@ -132,25 +148,18 @@ class User extends Authenticatable
     }
 
     /**
-     * Verificar si el usuario es admin (tenant) o super admin en el tenant actual.
+     * Verificar si el usuario puede administrar el tenant actual.
      *
-     * Si el usuario tiene explícitamente el rol 'user' (operador) en el tenant,
-     * se respeta ese rol incluso si es super admin.
+     * Incluso el Super Admin (Landlord) solo puede administrar tenants a los que
+     * pertenece activamente en tenant_user con rol administrador ('tenant').
      */
     public function canManageCurrentTenant(): bool
     {
-        $roleInTenant = $this->roleInCurrentTenant();
-
-        // Si tiene rol explícito de operador, queda restringido sin importar si es super admin
-        if ($roleInTenant === 'user') {
+        $tenant = $this->currentTenant();
+        if (!$tenant || !$tenant->pivot || !$tenant->pivot->is_active) {
             return false;
         }
 
-        // Super admin sin rol en el tenant, o con rol 'tenant', tiene acceso completo
-        if ($this->isSuperAdmin()) {
-            return true;
-        }
-
-        return $roleInTenant === 'tenant';
+        return in_array($tenant->pivot->role, ['tenant', 'tenant_admin'], true);
     }
 }

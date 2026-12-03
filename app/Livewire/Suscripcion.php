@@ -61,9 +61,10 @@ class Suscripcion extends Component
 
     public function cargarDatos()
     {
-        // Cargar todos los tenants del usuario
+        // Cargar únicamente los tenants que pertenecen activamente al usuario
         $this->misTenants = auth()->user()
             ->tenants()
+            ->wherePivot('is_active', true)
             ->with(['planSuscripcion', 'membresias'])
             ->withCount('users')
             ->orderBy('created_at', 'desc')
@@ -240,16 +241,16 @@ class Suscripcion extends Component
 
     public function cambiarTenant($tenantId)
     {
-        $tenant = auth()->user()->tenants()->find($tenantId);
+        $tenant = auth()->user()->tenants()->wherePivot('is_active', true)->find($tenantId);
 
-        if ($tenant && auth()->user()->switchTenant($tenantId)) {
+        if ($tenant && auth()->user()->switchTenant((int) $tenantId)) {
             $this->cargarDatos();
             $this->alertSuccess('Has cambiado al tenant: ' . $tenant->name);
 
             // Refrescar la página para actualizar el sidebar y tema
             return redirect()->route('dashboard');
         } else {
-            $this->alertError('No se pudo cambiar de tenant');
+            $this->alertError('No tienes acceso a esta tienda.');
         }
     }
 
@@ -261,7 +262,7 @@ class Suscripcion extends Component
 
     public function abrirModalRenovar(int $tenantId)
     {
-        $tenant = auth()->user()->tenants()->find($tenantId);
+        $tenant = auth()->user()->tenants()->wherePivot('is_active', true)->find($tenantId);
 
         if (!$tenant) {
             $this->alertError('No tienes acceso a esta tienda.');

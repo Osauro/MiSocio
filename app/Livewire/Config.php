@@ -47,15 +47,34 @@ class Config extends Component
     public $print_agent_secret_key;
     public $mostrar_logo;
 
-    // Impresora/papel por módulo
+    // Impresora/papel y opciones DS Printer UniversalJob v3 por módulo
     public $impresora_ventas;
     public $papel_tamano_ventas = '80mm';
+    public $logo_ventas = true;
+    public $qr_ventas = true;
+    public $qr_url_ventas = '';
+    public $footer_ventas = true;
+
     public $impresora_prestamos;
     public $papel_tamano_prestamos = '80mm';
+    public $logo_prestamos = true;
+    public $qr_prestamos = false;
+    public $qr_url_prestamos = '';
+    public $footer_prestamos = true;
+
     public $impresora_inventario;
     public $papel_tamano_inventario = '80mm';
+    public $logo_inventario = false;
+    public $qr_inventario = false;
+    public $qr_url_inventario = '';
+    public $footer_inventario = true;
+
     public $impresora_compras;
     public $papel_tamano_compras = '80mm';
+    public $logo_compras = true;
+    public $qr_compras = false;
+    public $qr_url_compras = '';
+    public $footer_compras = true;
 
     // Impresión - footer
     public $ticket_footer_texto;
@@ -201,15 +220,34 @@ class Config extends Component
         $this->print_agent_secret_key = $config->print_agent_secret_key ?? '';
         $this->mostrar_logo = $config->mostrar_logo ?? true;
         $this->ticket_footer_texto = $config->ticket_footer_texto ?? '';
-        // Por módulo
-        $this->impresora_ventas    = $config->impresora_ventas;
-        $this->papel_tamano_ventas = $config->papel_tamano_ventas ?? '80mm';
-        $this->impresora_prestamos    = $config->impresora_prestamos;
-        $this->papel_tamano_prestamos = $config->papel_tamano_prestamos ?? '80mm';
+        // Por módulo (DS Printer UniversalJob v3)
+        $this->impresora_ventas        = $config->impresora_ventas;
+        $this->papel_tamano_ventas     = $config->papel_tamano_ventas ?? '80mm';
+        $this->logo_ventas             = $config->logo_ventas ?? true;
+        $this->qr_ventas               = $config->qr_ventas ?? true;
+        $this->qr_url_ventas           = $config->qr_url_ventas ?? '';
+        $this->footer_ventas           = $config->footer_ventas ?? true;
+
+        $this->impresora_prestamos     = $config->impresora_prestamos;
+        $this->papel_tamano_prestamos  = $config->papel_tamano_prestamos ?? '80mm';
+        $this->logo_prestamos          = $config->logo_prestamos ?? true;
+        $this->qr_prestamos            = $config->qr_prestamos ?? false;
+        $this->qr_url_prestamos        = $config->qr_url_prestamos ?? '';
+        $this->footer_prestamos        = $config->footer_prestamos ?? true;
+
         $this->impresora_inventario    = $config->impresora_inventario;
         $this->papel_tamano_inventario = $config->papel_tamano_inventario ?? '80mm';
-        $this->impresora_compras    = $config->impresora_compras;
-        $this->papel_tamano_compras = $config->papel_tamano_compras ?? '80mm';
+        $this->logo_inventario         = $config->logo_inventario ?? false;
+        $this->qr_inventario           = $config->qr_inventario ?? false;
+        $this->qr_url_inventario       = $config->qr_url_inventario ?? '';
+        $this->footer_inventario       = $config->footer_inventario ?? true;
+
+        $this->impresora_compras       = $config->impresora_compras;
+        $this->papel_tamano_compras    = $config->papel_tamano_compras ?? '80mm';
+        $this->logo_compras            = $config->logo_compras ?? true;
+        $this->qr_compras              = $config->qr_compras ?? false;
+        $this->qr_url_compras          = $config->qr_url_compras ?? '';
+        $this->footer_compras          = $config->footer_compras ?? true;
 
         // WhatsApp
         $this->whatsapp_token = $config->whatsapp_token;
@@ -310,232 +348,200 @@ class Config extends Component
     public function guardarImpresion()
     {
         $this->validate([
-            'impresora_nombre' => 'nullable|string|max:255',
-            'impresora_tipo' => 'required|in:termica,laser,inyeccion',
-            'papel_tamano' => 'required|in:58mm,80mm,carta,media-carta',
-            'papel_copias' => 'required|integer|min:1|max:5',
-            'corte_automatico' => 'boolean',
-            'abrir_cajon' => 'boolean',
-            'sonido_apertura' => 'boolean',
-            'ancho_caracteres' => 'nullable|integer|min:32|max:80',
-            'impresion_auto_venta' => 'boolean',
-            'impresion_auto_prestamo' => 'boolean',
+            'impresora_nombre'          => 'nullable|string|max:100',
+            'papel_tamano'              => 'required|in:58mm,80mm',
+            'impresion_auto_venta'      => 'boolean',
+            'impresion_auto_prestamo'   => 'boolean',
             'impresion_auto_inventario' => 'boolean',
-            'impresion_auto_compra' => 'boolean',
-            'print_agent_secret_key' => 'nullable|string|size:64|regex:/^[a-fA-F0-9]+$/',
-            'mostrar_logo' => 'boolean',
-            'ticket_footer_texto' => 'nullable|string|max:255',
-            'impresora_ventas' => 'nullable|string|max:255',
-            'papel_tamano_ventas' => 'required|in:58mm,80mm,carta,media-carta',
-            'impresora_prestamos' => 'nullable|string|max:255',
-            'papel_tamano_prestamos' => 'required|in:58mm,80mm,carta,media-carta',
-            'impresora_inventario' => 'nullable|string|max:255',
-            'papel_tamano_inventario' => 'required|in:58mm,80mm,carta,media-carta',
-            'impresora_compras' => 'nullable|string|max:255',
-            'papel_tamano_compras' => 'required|in:58mm,80mm,carta,media-carta',
+            'impresion_auto_compra'     => 'boolean',
+            'ticket_footer_texto'       => 'nullable|string|max:255',
+            'propietario_nombre'        => 'nullable|string|max:255',
+            'propietario_celular'       => 'nullable|string|max:50',
+            // Ventas
+            'impresora_ventas'          => 'nullable|string|max:100',
+            'papel_tamano_ventas'       => 'required|in:58mm,80mm',
+            'logo_ventas'               => 'boolean',
+            'qr_ventas'                 => 'boolean',
+            'qr_url_ventas'             => 'nullable|string|max:500',
+            'footer_ventas'             => 'boolean',
+            // Compras
+            'impresora_compras'         => 'nullable|string|max:100',
+            'papel_tamano_compras'      => 'required|in:58mm,80mm',
+            'logo_compras'              => 'boolean',
+            'qr_compras'                => 'boolean',
+            'qr_url_compras'            => 'nullable|string|max:500',
+            'footer_compras'            => 'boolean',
+            // Préstamos
+            'impresora_prestamos'       => 'nullable|string|max:100',
+            'papel_tamano_prestamos'    => 'required|in:58mm,80mm',
+            'logo_prestamos'            => 'boolean',
+            'qr_prestamos'              => 'boolean',
+            'qr_url_prestamos'          => 'nullable|string|max:500',
+            'footer_prestamos'          => 'boolean',
+            // Inventario
+            'impresora_inventario'      => 'nullable|string|max:100',
+            'papel_tamano_inventario'   => 'required|in:58mm,80mm',
+            'logo_inventario'           => 'boolean',
+            'qr_inventario'             => 'boolean',
+            'qr_url_inventario'         => 'nullable|string|max:500',
+            'footer_inventario'         => 'boolean',
         ]);
 
         $config = TenantConfig::getOrCreateForTenant($this->getTenantId());
         $config->update([
-            'impresora_nombre' => $this->impresora_nombre,
-            'impresora_tipo' => $this->impresora_tipo,
-            'papel_tamano' => $this->papel_tamano,
-            'papel_copias' => $this->papel_copias,
-            'corte_automatico' => $this->corte_automatico ?? true,
-            'abrir_cajon' => $this->abrir_cajon ?? false,
-            'sonido_apertura' => $this->sonido_apertura ?? false,
-            'ancho_caracteres' => $this->ancho_caracteres ?? 48,
-            'impresion_auto_venta' => $this->impresion_auto_venta ?? false,
-            'impresion_auto_prestamo' => $this->impresion_auto_prestamo ?? false,
-            'impresion_auto_inventario' => $this->impresion_auto_inventario ?? false,
-            'impresion_auto_compra' => $this->impresion_auto_compra ?? false,
-            'print_agent_secret_key' => $this->print_agent_secret_key ?: null,
-            'mostrar_logo' => $this->mostrar_logo ?? true,
-            'ticket_footer_texto' => $this->ticket_footer_texto ?: null,
-            // Por módulo
-            'impresora_ventas'    => $this->impresora_ventas ?: null,
-            'papel_tamano_ventas' => $this->papel_tamano_ventas ?? '80mm',
-            'impresora_prestamos'    => $this->impresora_prestamos ?: null,
-            'papel_tamano_prestamos' => $this->papel_tamano_prestamos ?? '80mm',
-            'impresora_inventario'    => $this->impresora_inventario ?: null,
-            'papel_tamano_inventario' => $this->papel_tamano_inventario ?? '80mm',
-            'impresora_compras'    => $this->impresora_compras ?: null,
-            'papel_tamano_compras' => $this->papel_tamano_compras ?? '80mm',
+            'impresora_nombre'          => trim((string) ($this->impresora_nombre ?? '')) ?: null,
+            'papel_tamano'              => $this->papel_tamano ?: '80mm',
+            'ancho_caracteres'          => $this->papel_tamano === '58mm' ? 32 : 48,
+            'mostrar_logo'              => (bool) ($this->logo_ventas ?? true),
+            'ticket_footer_texto'       => trim((string) ($this->ticket_footer_texto ?? '')) ?: null,
+            'propietario_nombre'        => trim((string) ($this->propietario_nombre ?? '')) ?: null,
+            'propietario_celular'       => trim((string) ($this->propietario_celular ?? '')) ?: null,
+            'impresion_auto_venta'      => (bool) ($this->impresion_auto_venta ?? false),
+            'impresion_auto_prestamo'   => (bool) ($this->impresion_auto_prestamo ?? false),
+            'impresion_auto_inventario' => (bool) ($this->impresion_auto_inventario ?? false),
+            'impresion_auto_compra'     => (bool) ($this->impresion_auto_compra ?? false),
+            // Por módulo DS Printer v3
+            'impresora_ventas'          => trim((string) ($this->impresora_ventas ?? '')) ?: null,
+            'papel_tamano_ventas'       => $this->papel_tamano_ventas ?? '80mm',
+            'logo_ventas'               => (bool) ($this->logo_ventas ?? true),
+            'qr_ventas'                 => (bool) ($this->qr_ventas ?? true),
+            'qr_url_ventas'             => trim((string) ($this->qr_url_ventas ?? '')) ?: null,
+            'footer_ventas'             => (bool) ($this->footer_ventas ?? true),
+
+            'impresora_compras'         => trim((string) ($this->impresora_compras ?? '')) ?: null,
+            'papel_tamano_compras'      => $this->papel_tamano_compras ?? '80mm',
+            'logo_compras'              => (bool) ($this->logo_compras ?? true),
+            'qr_compras'                => (bool) ($this->qr_compras ?? false),
+            'qr_url_compras'            => trim((string) ($this->qr_url_compras ?? '')) ?: null,
+            'footer_compras'            => (bool) ($this->footer_compras ?? true),
+
+            'impresora_prestamos'       => trim((string) ($this->impresora_prestamos ?? '')) ?: null,
+            'papel_tamano_prestamos'    => $this->papel_tamano_prestamos ?? '80mm',
+            'logo_prestamos'            => (bool) ($this->logo_prestamos ?? true),
+            'qr_prestamos'              => (bool) ($this->qr_prestamos ?? false),
+            'qr_url_prestamos'          => trim((string) ($this->qr_url_prestamos ?? '')) ?: null,
+            'footer_prestamos'          => (bool) ($this->footer_prestamos ?? true),
+
+            'impresora_inventario'      => trim((string) ($this->impresora_inventario ?? '')) ?: null,
+            'papel_tamano_inventario'   => $this->papel_tamano_inventario ?? '80mm',
+            'logo_inventario'           => (bool) ($this->logo_inventario ?? false),
+            'qr_inventario'             => (bool) ($this->qr_inventario ?? false),
+            'qr_url_inventario'         => trim((string) ($this->qr_url_inventario ?? '')) ?: null,
+            'footer_inventario'         => (bool) ($this->footer_inventario ?? true),
         ]);
 
-        $this->toast('success', 'Impresión guardada');
+        $this->toast('success', 'Configuración de DS Printer guardada');
     }
 
-    public function regenerarPrintKey()
+    private function despacharDsPrint(array $built, string $successMsg): void
     {
-        $newKey = bin2hex(random_bytes(32));
-        $this->print_agent_secret_key = $newKey;
-
-        $config = TenantConfig::getOrCreateForTenant($this->getTenantId());
-        $config->update(['print_agent_secret_key' => $newKey]);
-
-        $this->toast('success', 'Clave regenerada — cópiala en el Print Agent');
-    }
-
-    public function detectarImpresoras()
-    {
-        // En hosting compartido no hay impresoras en el servidor.
-        // Las impresoras están en el PC local del usuario.
-        // Emitimos evento para que JavaScript detecte usando QZ Tray o muestre opciones.
-        $this->dispatch('detectar-impresoras-local');
-    }
-
-    public function impresionPrueba()
-    {
-        if (!$this->impresora_nombre) {
-            $this->alertError('Configura una impresora primero');
+        if (!empty($built['ok']) && !empty($built['uri'])) {
+            $this->dispatch('print-agent',
+                uri:        $built['uri'],
+                printer:    $built['printer'] ?? '',
+                paper:      $built['paper'] ?? '80mm',
+                successMsg: $successMsg
+            );
             return;
         }
 
-        // En hosting compartido, la impresión debe hacerse desde el navegador del usuario
-        // usando QZ Tray o el diálogo de impresión
-        $this->dispatch('imprimir-prueba-qz', [
-            'impresora' => $this->impresora_nombre,
-            'tipo' => $this->impresora_tipo,
-            'papel' => $this->papel_tamano,
-            'corte' => $this->corte_automatico,
-            'abrir_cajon' => $this->abrir_cajon,
-            'sonido' => $this->sonido_apertura,
-            'ancho' => $this->ancho_caracteres,
-            'nombre_tienda' => $this->nombre_tienda ?? 'Mi Tienda',
-        ]);
+        $this->alertError($built['error'] ?? 'No se pudo generar el trabajo de impresión para DS Printer.');
     }
 
-    /**
-     * Devuelve las líneas del footer del ticket:
-     * "¡Gracias por su compra!" + nombre del propietario + celular (si existen).
-     */
-    private function footerMsg(?string $propietarioNombre = null, ?string $propietarioCelular = null): array
+    public function impresionPrueba(string $modulo = 'ventas')
     {
-        $lines = ['¡Gracias por su compra!'];
-        if (!empty($propietarioNombre)) {
-            $lines[] = $propietarioNombre;
-        }
-        if (!empty($propietarioCelular)) {
-            $lines[] = $propietarioCelular;
-        }
-        return $lines;
+        $config = TenantConfig::getOrCreateForTenant($this->getTenantId());
+        $built  = app(\App\Services\DsPrinterService::class)->buildJobPrueba($config, $modulo);
+        $this->despacharDsPrint($built, 'Prueba enviada a DS Printer (' . strtoupper($modulo) . ')');
     }
 
     public function impresionPruebaLegacy()
     {
-        if (!$this->impresora_nombre) {
-            $this->alertError('Configura una impresora primero');
-            return;
-        }
-
-        /** @var \App\Services\EscposPrinterService $svc */
-        $svc  = app(\App\Services\EscposPrinterService::class);
-        $key  = $this->print_agent_secret_key ?? config('print_agent.secret_key');
-        $cols = ($this->papel_tamano === '58mm') ? 32 : 48;
-
-        if (empty($key)) {
-            $this->alertError('Configura la clave secreta del Print Agent primero');
-            return;
-        }
-
-        $header = $svc->buildEscHeader([
-            'store' => $this->nombre_tienda ?? 'Mi Tienda',
-            'title' => 'IMPRESIÓN DE PRUEBA',
-            'date'  => now()->format('d/m/Y H:i:s'),
-        ], $cols);
-
-        $body = "\x1B\x61\x01"
-              . "Impresora: {$this->impresora_nombre}\n"
-              . "Papel: {$this->papel_tamano}\n"
-              . "Ancho: {$cols} caracteres\n"
-              . str_repeat('-', $cols) . "\n"
-              . 'Corte: ' . ($this->corte_automatico ? $svc->encode('SÍ') : 'NO') . "\n"
-              . $svc->encode('Cajón: ') . ($this->abrir_cajon ? $svc->encode('SÍ') : 'NO') . "\n";
-
-        $footer = $svc->buildEscFooter(
-            $this->footerMsg($this->propietario_nombre, $this->propietario_celular),
-            (bool) $this->corte_automatico,
-            (bool) $this->abrir_cajon,
-            5, $cols
-        );
-
-        $job = [
-            'printer' => $this->impresora_nombre,
-            'logo'    => (bool) ($this->mostrar_logo ?? true),
-            'header'  => $svc->encryptSection($key, $header),
-            'body'    => $svc->encryptSection($key, $body),
-            'footer'  => $svc->encryptSection($key, $footer),
-        ];
-
-        $this->dispatch('enviar-a-agente',
-            agentUrl:   config('print_agent.base_url'),
-            job:        $job,
-            successMsg: 'Impresión de prueba enviada'
-        );
+        $this->impresionPrueba('ventas');
     }
 
     public function imprimirUltimaVenta()
     {
         $tenantId = $this->getTenantId();
+        $config   = TenantConfig::getOrCreateForTenant($tenantId);
+        $svc      = app(\App\Services\DsPrinterService::class);
+
         $venta = \App\Models\Venta::with(['cliente', 'user', 'ventaItems.producto' => fn($q) => $q->withTrashed()])
             ->where('tenant_id', $tenantId)
-            ->latest()
+            ->latest('id')
             ->first();
 
         if (!$venta) {
-            $this->alertError('No hay ventas registradas');
+            $built = $svc->buildJobPrueba($config, 'ventas');
+            $this->despacharDsPrint($built, 'No hay ventas aún — se envió un ticket de prueba de Ventas');
             return;
         }
 
-        // Redirigir al TicketController (devuelve JSON) o usar el servicio directamente
-        /** @var \App\Services\EscposPrinterService $svc */
-        $svc    = app(\App\Services\EscposPrinterService::class);
-        $config = \App\Models\TenantConfig::getOrCreateForTenant($tenantId);
+        $built = $svc->buildJobVenta($venta, $config);
+        $this->despacharDsPrint($built, 'Venta #' . ($venta->numero_folio ?? $venta->id) . ' enviada a DS Printer');
+    }
 
-        $job = $svc->buildVentaJob($venta, $config);
+    public function imprimirUltimaCompra()
+    {
+        $tenantId = $this->getTenantId();
+        $config   = TenantConfig::getOrCreateForTenant($tenantId);
+        $svc      = app(\App\Services\DsPrinterService::class);
 
-        if (!$job) {
-            $this->alertError('Configura la clave secreta del Print Agent primero');
+        $compra = \App\Models\Compra::with(['proveedor', 'user', 'compraItems.producto' => fn($q) => $q->withTrashed()])
+            ->where('tenant_id', $tenantId)
+            ->latest('id')
+            ->first();
+
+        if (!$compra) {
+            $built = $svc->buildJobPrueba($config, 'compras');
+            $this->despacharDsPrint($built, 'No hay compras aún — se envió un ticket de prueba de Compras');
             return;
         }
 
-        $this->dispatch('enviar-a-agente',
-            agentUrl:   config('print_agent.base_url'),
-            job:        $job,
-            successMsg: 'Venta #' . $venta->numero_folio . ' enviada a imprimir'
-        );
+        $built = $svc->buildJobCompra($compra, $config);
+        $this->despacharDsPrint($built, 'Compra #' . ($compra->numero_folio ?? $compra->id) . ' enviada a DS Printer');
     }
 
     public function imprimirUltimoPrestamo()
     {
         $tenantId = $this->getTenantId();
+        $config   = TenantConfig::getOrCreateForTenant($tenantId);
+        $svc      = app(\App\Services\DsPrinterService::class);
+
         $prestamo = \App\Models\Prestamo::with(['cliente', 'user', 'prestamoItems.producto' => fn($q) => $q->withTrashed()])
             ->where('tenant_id', $tenantId)
-            ->latest()
+            ->latest('id')
             ->first();
 
         if (!$prestamo) {
-            $this->alertError('No hay préstamos registrados');
+            $built = $svc->buildJobPrueba($config, 'prestamos');
+            $this->despacharDsPrint($built, 'No hay préstamos aún — se envió un ticket de prueba de Préstamos');
             return;
         }
 
-        /** @var \App\Services\EscposPrinterService $svc */
-        $svc    = app(\App\Services\EscposPrinterService::class);
-        $config = \App\Models\TenantConfig::getOrCreateForTenant($tenantId);
+        $built = $svc->buildJobPrestamo($prestamo, $config);
+        $this->despacharDsPrint($built, 'Préstamo #' . ($prestamo->numero_folio ?? $prestamo->id) . ' enviado a DS Printer');
+    }
 
-        $job = $svc->buildPrestamoJob($prestamo, $config);
+    public function imprimirUltimoInventario()
+    {
+        $tenantId = $this->getTenantId();
+        $config   = TenantConfig::getOrCreateForTenant($tenantId);
+        $svc      = app(\App\Services\DsPrinterService::class);
 
-        if (!$job) {
-            $this->alertError('Configura la clave secreta del Print Agent primero');
+        $inventario = \App\Models\Inventario::with(['user', 'items.producto'])
+            ->where('tenant_id', $tenantId)
+            ->latest('id')
+            ->first();
+
+        if (!$inventario) {
+            $built = $svc->buildJobPrueba($config, 'inventarios');
+            $this->despacharDsPrint($built, 'No hay inventarios aún — se envió un ticket de prueba de Inventarios');
             return;
         }
 
-        $this->dispatch('enviar-a-agente',
-            agentUrl:   config('print_agent.base_url'),
-            job:        $job,
-            successMsg: 'Préstamo #' . ($prestamo->numero_folio ?? $prestamo->id) . ' enviado a imprimir'
-        );
+        $built = $svc->buildJobInventario($inventario, $config);
+        $this->despacharDsPrint($built, 'Inventario #' . ($inventario->numero_folio ?? $inventario->id) . ' enviado a DS Printer');
     }
 
     #[\Livewire\Attributes\Computed]

@@ -76,9 +76,8 @@
                         <button class="btn btn-sm btn-outline-primary flex-grow-1" wire:click="edit({{ $mod->id }})">
                             <i class="fa-solid fa-pen me-1"></i>Editar
                         </button>
-                        <button class="btn btn-sm btn-outline-danger"
-                                wire:click="eliminar({{ $mod->id }})"
-                                wire:confirm="¿Eliminar modalidad '{{ $mod->nombre }}'?">
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                @click="window.misocioConfirm({ title: '¿Eliminar modalidad?', text: @js('Se eliminará la modalidad "' . $mod->nombre . '".'), confirmButtonText: 'Sí, eliminar' }, () => $wire.eliminar({{ $mod->id }}))">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>

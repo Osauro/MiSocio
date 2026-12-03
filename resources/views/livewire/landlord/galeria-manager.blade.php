@@ -100,6 +100,7 @@
                             @endforelse
                         </div><!-- /.row -->
 
+                        @include('partials.mobile-load-more', ['results' => $imagenes, 'label' => 'imágenes'])
                     </div>
                 </div>
             </div>
@@ -112,36 +113,7 @@
         <p class="mt-3 fw-semibold text-primary">Subiendo imagen...</p>
     </div>
 
-    <!-- Footer fijo con paginado -->
-    <footer class="fixed-footer shadow-sm py-2">
-        <div class="container-fluid">
-            <div class="d-flex justify-content-between align-items-center">
-                <small class="text-muted d-none d-md-block">Created By <a href="https://dieguitosoft.com" target="_blank">DieguitoSoft.com</a></small>
-                <div class="d-flex align-items-center gap-2" x-data="{
-                    init() {
-                        const saved = localStorage.getItem('paginateGaleria') || document.cookie.split('; ').find(row => row.startsWith('paginateGaleria='))?.split('=')[1];
-                        if (saved) {
-                            $wire.set('perPage', parseInt(saved));
-                        }
-                    }
-                }">
-                    <input type="number"
-                           class="form-control form-control-sm text-center"
-                           style="width: 60px;"
-                           wire:model.live="perPage"
-                           min="1"
-                           max="200"
-                           title="Registros por página"
-                           onfocus="this.select()"
-                           @input="
-                               localStorage.setItem('paginateGaleria', $event.target.value);
-                               document.cookie = 'paginateGaleria=' + $event.target.value + '; path=/; max-age=31536000';
-                           ">
-                    {{ $imagenes->links() }}
-                </div>
-            </div>
-        </div>
-    </footer>
+    @include('partials.paginate-bar', ['results' => $imagenes, 'storageKey' => 'galeria'])
 
     <!-- Lightbox overlay -->
     <div id="lightbox-overlay"

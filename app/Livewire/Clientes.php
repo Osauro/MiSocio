@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Cliente;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ use Livewire\WithPagination;
 
 class Clientes extends Component
 {
-    use WithPagination, SweetAlertTrait, RequiresTenant;
+    use WithPagination, HasPaginateState, SweetAlertTrait, RequiresTenant;
 
     public $search = '';
     public $perPage;
@@ -40,7 +41,7 @@ class Clientes extends Component
 
     public function mount()
     {
-        $this->perPage = $_COOKIE['paginateClientes'] ?? 21;
+        $this->loadPaginateState('clientes', 21);
     }
 
     public function render()

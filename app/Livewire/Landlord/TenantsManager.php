@@ -5,6 +5,7 @@ namespace App\Livewire\Landlord;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\PlanSuscripcion;
+use App\Traits\HasPaginateState;
 use App\Traits\SweetAlertTrait;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 
 class TenantsManager extends Component
 {
-    use WithPagination, SweetAlertTrait;
+    use WithPagination, HasPaginateState, SweetAlertTrait;
 
     public $search = '';
     public $perPage = 10;
@@ -65,7 +66,7 @@ class TenantsManager extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginateTenants']) ? (int)$_COOKIE['paginateTenants'] : 10;
+        $this->loadPaginateState('tenants', 10);
     }
 
     public function updatingSearch()
@@ -150,12 +151,12 @@ class TenantsManager extends Component
                     ]);
 
                     $tenant->users()->attach($admin->id, [
-                        'role' => 'tenant_admin',
+                        'role' => 'tenant',
                         'is_active' => true
                     ]);
                 } else {
                     $tenant->users()->attach($this->selected_admin_id, [
-                        'role' => 'tenant_admin',
+                        'role' => 'tenant',
                         'is_active' => true
                     ]);
                 }

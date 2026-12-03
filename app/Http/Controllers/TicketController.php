@@ -6,7 +6,7 @@ use App\Models\Venta;
 use App\Models\Prestamo;
 use App\Models\Inventario;
 use App\Models\TenantConfig;
-use App\Services\EscposPrinterService;
+use App\Services\DsPrinterService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,93 +57,32 @@ class TicketController extends Controller
     }
 
     /**
-     * Envía el ticket de venta al Print Agent local (ESC/POS).
-     * El agente recibe las secciones encriptadas y se encarga de enviarlas
-     * a la impresora física. Devuelve JSON con el resultado.
+     * Genera el UniversalJob v3 y URI print://job?data=... para DS Printer.
      */
     public function ventaEscpos($ventaId)
     {
         $venta  = $this->cargarVenta($ventaId);
         $config = TenantConfig::getOrCreateForTenant(currentTenantId());
 
-        /** @var EscposPrinterService $svc */
-        $svc  = app(EscposPrinterService::class);
-        $key  = $config->print_agent_secret_key ?? config('print_agent.secret_key');
+        $built = app(DsPrinterService::class)->buildJobVenta($venta, $config);
 
-        if (empty($key)) {
-            return response()->json(['error' => 'Clave del Print Agent no configurada'], 422);
-        }
-        $cols = ($config->papel_tamano === '58mm') ? 32 : 48;
-
-        // ── Nombre de la impresora ──────────────────────────────────────
-        $printerName = $config->impresora_nombre ?? 'Fadi';
-
-        // ── Header ─────────────────────────────────────────────────────
-        $headerData = [
-            'store'   => $config->nombre_tienda ?? 'MI TIENDA',
-            'address' => $config->direccion      ?? '',
-            'phone'   => $config->telefono       ?? '',
-            'nit'     => $config->nit            ?? '',
-            'title'   => 'VENTA #' . $venta->numero_folio,
-            'date'    => $venta->created_at->format('d/m/Y H:i:s'),
-            'user'    => $venta->user->name  ?? '',
-            'client'  => $venta->cliente->nombre ?? '',
-        ];
-
-        // ── Items ──────────────────────────────────────────────────────
-        $items = $venta->ventaItems->map(function ($item) {
-            $producto = $item->producto;
-            $nombre   = $producto ? $producto->nombre : ($item->nombre ?? 'Producto');
-            $cant     = $item->cantidad . ($item->medida ? ' ' . $item->medida : '');
-
-            return [
-                'nombre'   => $nombre,
-                'cantidad' => $cant,
-                'precio'   => (float) $item->precio_unitario,
-                'subtotal' => (float) $item->subtotal,
-            ];
-        })->toArray();
-
-        // ── Totales ────────────────────────────────────────────────────
-        $totalesData = array_filter([
-            'TOTAL'    => (float) $venta->total,
-            'efectivo' => (float) ($venta->efectivo ?? 0),
-            'online'   => (float) ($venta->online   ?? 0),
-            'credito'  => (float) ($venta->credito  ?? 0),
-            'cambio'   => (float) ($venta->cambio   ?? 0),
-        ], fn($v) => $v > 0);
-
-        $totalesData['TOTAL'] = (float) $venta->total;
-
-        // ── Job encriptado ─────────────────────────────────────────────
-        $job = [
-            'logo'   => (bool) ($config->logo ?? false),
-            'header' => $svc->encryptSection($key, $svc->buildEscHeader($headerData, $cols)),
-            'body'   => $svc->encryptSection($key, $svc->buildEscBody($items, $cols)),
-            'totals' => $svc->encryptSection($key, $svc->buildEscTotals($totalesData, $cols)),
-            'footer' => $svc->encryptSection($key, $svc->buildEscFooter(
-                array_filter([
-                    '¡Gracias por su compra!',
-                    $config->propietario_nombre ?? null,
-                    $config->propietario_celular ?? null,
-                ], fn($l) => !empty($l)),
-                (bool) ($config->corte_automatico ?? true),
-                (bool) ($config->abrir_cajon      ?? false),
-                5,
-                $cols
-            )),
-        ];
-
-        $result = $svc->print($printerName, $job);
-
-        if ($result['ok']) {
-            return response()->json(['success' => true]);
+        if (!empty($built['ok'])) {
+            return response()->json([
+                'success'    => true,
+                'ok'         => true,
+                'uri'        => $built['uri'],
+                'printer'    => $built['printer'],
+                'paper'      => $built['paper'],
+                'job'        => $built['job'],
+                'uri_length' => $built['uri_length'],
+            ]);
         }
 
         return response()->json([
             'success' => false,
-            'error'   => $result['error'] ?? 'Error desconocido',
-        ], $result['status'] ?: 503);
+            'ok'      => false,
+            'error'   => $built['error'] ?? 'No se pudo generar el trabajo de impresión',
+        ], 422);
     }
 
     /**

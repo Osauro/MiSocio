@@ -7,6 +7,7 @@ use App\Models\Producto;
 use App\Models\Movimiento;
 use App\Models\Kardex;
 use App\Models\TenantConfig;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Livewire\Attributes\On;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 
 class Compras extends Component
 {
-    use WithPagination, RequiresTenant, SweetAlertTrait;
+    use WithPagination, HasPaginateState, RequiresTenant, SweetAlertTrait;
 
     public $search = '';
     public $perPage = 12;
@@ -42,9 +43,22 @@ class Compras extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginateCompras']) ? (int)$_COOKIE['paginateCompras'] : 12;
+        $this->loadPaginateState('compras', 12);
         $this->fecha_inicio = now()->startOfMonth()->format('Y-m-d');
         $this->fecha_fin    = now()->endOfMonth()->format('Y-m-d');
+    }
+
+    public function updatedSearch($value)
+    {
+        if ($value !== '') {
+            $this->fecha_inicio = null;
+            $this->fecha_fin    = null;
+        } else {
+            $this->fecha_inicio = now()->startOfMonth()->format('Y-m-d');
+            $this->fecha_fin    = now()->endOfMonth()->format('Y-m-d');
+        }
+        $this->dispatch('sync-global-dates', desde: $this->fecha_inicio, hasta: $this->fecha_fin);
+        $this->resetPage();
     }
 
     public function verDetalles($compraId)
@@ -543,6 +557,27 @@ class Compras extends Component
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
         }, 'compra-' . $compra->id . '.pdf');
+    }
+
+    public function imprimirTicket($compraId)
+    {
+        $compra = Compra::with([
+            'proveedor', 'user',
+            'compraItems.producto' => fn($q) => $q->withTrashed(),
+        ])->where('tenant_id', currentTenantId())->findOrFail($compraId);
+
+        $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
+        $built  = app(\App\Services\DsPrinterService::class)->buildJobCompra($compra, $config);
+        if (!empty($built['ok']) && !empty($built['uri'])) {
+            $this->dispatch('print-agent',
+                uri:        $built['uri'],
+                printer:    $built['printer'] ?? '',
+                paper:      $built['paper'] ?? '80mm',
+                successMsg: 'Compra #' . ($compra->numero_folio ?? $compra->id) . ' enviada a DS Printer'
+            );
+        } else {
+            $this->toast('error', $built['error'] ?? 'No se pudo generar la impresión para DS Printer');
+        }
     }
 
     #[On('actualizar-lista-compras')]

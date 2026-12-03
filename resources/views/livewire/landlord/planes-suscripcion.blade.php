@@ -49,9 +49,9 @@
                                                         <i class="fa-solid fa-pen"></i>
                                                     </button>
                                                     @if($plan->tenants_count == 0)
-                                                        <button class="btn btn-danger btn-sm py-0 px-1" style="font-size: 0.65rem;"
-                                                            onclick="confirm('¿Eliminar?') || event.stopImmediatePropagation()"
-                                                            wire:click="delete({{ $plan->id }})" title="Eliminar">
+                                                        <button type="button" class="btn btn-danger btn-sm py-0 px-1" style="font-size: 0.65rem;"
+                                                            @click="window.misocioConfirm({ title: '¿Eliminar plan?', text: @js('Se eliminará el plan "' . $plan->nombre . '".'), confirmButtonText: 'Sí, eliminar' }, () => $wire.delete({{ $plan->id }}))"
+                                                            title="Eliminar">
                                                             <i class="fa-solid fa-trash"></i>
                                                         </button>
                                                     @endif
@@ -139,6 +139,7 @@
         </div>
     </div>
 
+    @include('partials.mobile-load-more', ['results' => $planes, 'label' => 'planes'])
     @include('partials.paginate-bar', ['results' => $planes, 'storageKey' => 'planes'])
 
     <!-- Modal para crear/editar plan -->

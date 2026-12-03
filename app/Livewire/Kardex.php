@@ -4,13 +4,14 @@ namespace App\Livewire;
 
 use App\Models\Kardex as KardexModel;
 use App\Models\Producto;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 class Kardex extends Component
 {
-    use WithPagination, RequiresTenant;
+    use WithPagination, HasPaginateState, RequiresTenant;
 
     public $search = '';
     public $perPage;
@@ -20,13 +21,14 @@ class Kardex extends Component
 
     public function mount()
     {
-        $this->perPage = $_COOKIE['paginateKardex'] ?? 7;
+        $this->loadPaginateState('kardex', 7);
     }
 
     public function limpiarFiltroFechas()
     {
         $this->fecha_inicio = null;
         $this->fecha_fin = null;
+        $this->dispatch('sync-global-dates', desde: null, hasta: null);
         $this->resetPage();
     }
 

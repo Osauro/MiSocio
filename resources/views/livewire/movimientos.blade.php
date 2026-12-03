@@ -1,165 +1,138 @@
-<div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Movimientos</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    @if($fecha_inicio && $fecha_fin)
-                                        <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                            <i class="fa-solid fa-times"></i>
-                                        </button>
-                                    @else
-                                        <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                            <i class="fa-solid fa-calendar-days"></i>
-                                        </button>
-                                    @endif
-                                    <input type="text" class="form-control text-start" placeholder="Buscar movimientos"
-                                        wire:model.live="search" style="min-width: 200px;" autofocus>
-                                    @if(canManageTenant())
-                                        <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                                    @endif
-                                </div>
-                            </div>
+<div x-data="{ viewMode: localStorage.getItem('ms_view_movimientos') || 'table', setView(m) { this.viewMode = m; localStorage.setItem('ms_view_movimientos', m); } }">
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Movimientos</span>
+        </h1>
+        <div class="ms-action-buttons">
+            <div class="ms-view-switch" title="Cambiar vista">
+                <button type="button" :class="{ 'active': viewMode === 'cards' }" @click="setView('cards')" title="Tarjetas">
+                    <i class="fa-solid fa-grip"></i>
+                </button>
+                <button type="button" :class="{ 'active': viewMode === 'table' }" @click="setView('table')" title="Tabla">
+                    <i class="fa-solid fa-table-list"></i>
+                </button>
+            </div>
+            @if(canManageTenant())
+                <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="create" title="Nuevo Movimiento">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="d-none d-sm-inline">Nuevo</span>
+                </button>
+            @endif
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        {{-- KPI Cards --}}
+        <div class="row g-2 mb-3">
+            <div class="col-4">
+                <div class="card border-0 h-100" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff;">
+                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="min-w-0">
+                            <div class="opacity-75" style="font-size: 0.72rem;">Ingresos</div>
+                            <div class="fw-bold text-truncate" style="font-size: 1.05rem;">Bs. {{ number_format($totalIngresos, 2) }}</div>
                         </div>
+                        <i class="fa-solid fa-arrow-trend-up fa-lg opacity-75 d-none d-sm-inline"></i>
                     </div>
-
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            @if($fecha_inicio && $fecha_fin)
-                                <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
-                            @else
-                                <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro" title="Filtrar por fechas">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                </button>
-                            @endif
-                            <input type="text" class="form-control text-start" placeholder="Buscar movimientos"
-                                wire:model.live="search" autofocus>
-                            @if(canManageTenant())
-                                <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
-                            @endif
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 h-100" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #fff;">
+                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="min-w-0">
+                            <div class="opacity-75" style="font-size: 0.72rem;">Egresos</div>
+                            <div class="fw-bold text-truncate" style="font-size: 1.05rem;">Bs. {{ number_format($totalEgresos, 2) }}</div>
                         </div>
+                        <i class="fa-solid fa-arrow-trend-down fa-lg opacity-75 d-none d-sm-inline"></i>
                     </div>
-
-                    <div class="card-body pt-3">
-                        <!-- Resumen de saldos - Oculto en móvil -->
-                        <div class="row mb-3 d-none d-md-flex">
-                            <div class="col-md-4 mb-2">
-                                <div class="card shadow-sm border-0"
-                                    style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
-                                    <div class="card-body py-3 text-white">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <p class="mb-1 opacity-75" style="font-size: 0.85rem;">Total Ingresos
-                                                </p>
-                                                <h3 class="mb-0 fw-bold">Bs. {{ number_format($totalIngresos, 2) }}</h3>
-                                            </div>
-                                            <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                                <i class="fa-solid fa-arrow-trend-up fa-2x"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4 mb-2">
-                                <div class="card shadow-sm border-0"
-                                    style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">
-                                    <div class="card-body py-3 text-white">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <p class="mb-1 opacity-75" style="font-size: 0.85rem;">Total Egresos</p>
-                                                <h3 class="mb-0 fw-bold">Bs. {{ number_format($totalEgresos, 2) }}</h3>
-                                            </div>
-                                            <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                                <i class="fa-solid fa-arrow-trend-down fa-2x"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4 mb-2">
-                                <div class="card shadow-sm border-0"
-                                    style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
-                                    <div class="card-body py-3 text-white">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <p class="mb-1 opacity-75" style="font-size: 0.85rem;">Saldo Actual</p>
-                                                <h3 class="mb-0 fw-bold">Bs. {{ number_format($saldoActual, 2) }}</h3>
-                                            </div>
-                                            <div class="bg-white bg-opacity-25 rounded-circle p-3">
-                                                <i class="fa-solid fa-wallet fa-2x"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="card border-0 h-100" style="background: var(--ms-primary-gradient); color: #fff;">
+                    <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                        <div class="min-w-0">
+                            <div class="opacity-75" style="font-size: 0.72rem;">Saldo Actual</div>
+                            <div class="fw-bold text-truncate" style="font-size: 1.05rem;">Bs. {{ number_format($saldoActual, 2) }}</div>
                         </div>
-
-                        <!-- Tabla de movimientos -->
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle">
-                                <thead>
-                                    <tr>
-                                        <th class="text-center" style="width: 100px;">Fecha</th>
-                                        <th>Detalle</th>
-                                        <th class="text-end" style="width: 150px;">Monto</th>
-                                        <th class="text-end" style="width: 150px;">Saldo</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($movimientos as $movimiento)
-                                        <tr>
-                                            <td class="text-center text-truncate">
-                                                <div class="fw-semibold">{{ $movimiento->created_at->format('d/m/Y') }}
-                                                </div>
-                                                <small
-                                                    class="text-muted">{{ $movimiento->created_at->format('H:i') }}</small>
-                                            </td>
-                                            <td class="text-truncate">
-                                                <small class="text-muted d-block">{{ $movimiento->user->name }}</small>
-                                                <span>{{ $movimiento->detalle }}</span>
-                                            </td>
-                                            <td class="text-end text-truncate">
-                                                @if ($movimiento->ingreso > 0)
-                                                    <span class="text-success fw-semibold">
-                                                        + Bs. {{ number_format($movimiento->ingreso, 2) }}
-                                                    </span>
-                                                @else
-                                                    <span class="text-danger fw-semibold">
-                                                        - Bs. {{ number_format($movimiento->egreso, 2) }}
-                                                    </span>
-                                                @endif
-                                            </td>
-                                            <td class="text-end text-truncate">
-                                                <span class="fw-bold">Bs.
-                                                    {{ number_format($movimiento->saldo, 2) }}</span>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="text-center py-5">
-                                                <i
-                                                    class="fa-solid fa-file-invoice-dollar fa-3x text-muted mb-3 d-block"></i>
-                                                <p class="text-muted mb-0">No hay movimientos registrados</p>
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                        <i class="fa-solid fa-wallet fa-lg opacity-75 d-none d-sm-inline"></i>
                     </div>
                 </div>
             </div>
         </div>
+
+        @if($movimientos->count() > 0)
+            {{-- Vista Tarjetas --}}
+            <div class="ms-card-grid" x-show="viewMode === 'cards'" x-cloak>
+                @foreach($movimientos as $movimiento)
+                    @php $esIngreso = $movimiento->ingreso > 0; @endphp
+                    <div class="ms-result-card" wire:key="mov-card-{{ $movimiento->id }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="ms-card-badge {{ $esIngreso ? 'ms-badge-efectivo' : 'ms-badge-vence' }}">
+                                <i class="fa-solid {{ $esIngreso ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i>
+                                {{ $esIngreso ? '+' : '-' }} Bs. {{ number_format($esIngreso ? $movimiento->ingreso : $movimiento->egreso, 2) }}
+                            </span>
+                            <small class="text-muted">{{ $movimiento->created_at->format('d/m H:i') }}</small>
+                        </div>
+                        <div class="small fw-semibold">{{ $movimiento->detalle ?: 'Sin detalle' }}</div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top small" style="border-color: var(--ms-divider) !important;">
+                            <span class="text-muted text-truncate"><i class="fa-solid fa-user me-1"></i>{{ $movimiento->user->name ?? 'Usuario' }}</span>
+                            <strong class="text-primary">Saldo: Bs. {{ number_format($movimiento->saldo, 2) }}</strong>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Vista Tabla --}}
+            <div class="card" x-show="viewMode === 'table'">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="text-center" style="width: 100px;">Fecha</th>
+                                <th>Detalle</th>
+                                <th class="text-end" style="width: 140px;">Monto</th>
+                                <th class="text-end" style="width: 140px;">Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($movimientos as $movimiento)
+                                <tr wire:key="mov-row-{{ $movimiento->id }}">
+                                    <td class="text-center text-nowrap">
+                                        <div class="fw-semibold small">{{ $movimiento->created_at->format('d/m/Y') }}</div>
+                                        <small class="text-muted">{{ $movimiento->created_at->format('H:i') }}</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted d-block">{{ $movimiento->user->name ?? 'Usuario' }}</small>
+                                        <span>{{ $movimiento->detalle }}</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        @if ($movimiento->ingreso > 0)
+                                            <span class="text-success fw-bold">+ Bs. {{ number_format($movimiento->ingreso, 2) }}</span>
+                                        @else
+                                            <span class="text-danger fw-bold">- Bs. {{ number_format($movimiento->egreso, 2) }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-end text-nowrap fw-bold">
+                                        Bs. {{ number_format($movimiento->saldo, 2) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-file-invoice-dollar fa-3x text-muted opacity-50 mb-2"></i>
+                    <p class="text-muted mb-0">No hay movimientos registrados</p>
+                </div>
+            </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $movimientos, 'label' => 'movimientos'])
     </div>
 
-    <!-- Footer fijo con paginado -->
     @include('partials.paginate-bar', ['results' => $movimientos, 'storageKey' => 'movimientos'])
 
     <!-- Modal para Registrar Movimiento -->

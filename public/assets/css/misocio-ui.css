@@ -1,0 +1,1959 @@
+/* ============================================================================
+   MiSocio Neo-POS Design System (Estilo FADI + Colores Dinámicos del Tenant)
+   - Respeta los 10 colores dinámicos de MiSocio vía --theme-default
+   - Soporte completo Modo Claro (predeterminado) y Modo Oscuro
+   - App Shell Encuadrado (Topbar Glassmorphic + Sidebar Dock 68px->250px)
+   - Mobile Bottom Nav + FAB, Tarjetas Modernas, Swipe Indicator, Portrait/Landscape
+   ============================================================================ */
+
+/* ==========================================================================
+   1. DESIGN TOKENS DINÁMICOS (LIGHT & DARK DERIVADOS DE --theme-default)
+   ========================================================================== */
+:root,
+html[data-theme="light"] {
+    --ms-tenant-color: var(--theme-default, #308e87);
+    --ms-primary: var(--theme-default, #308e87);
+    --ms-primary-dark: color-mix(in srgb, var(--theme-default, #308e87) 80%, #000000);
+    --ms-primary-light: color-mix(in srgb, var(--theme-default, #308e87) 82%, #ffffff);
+    --ms-primary-gradient: linear-gradient(135deg, color-mix(in srgb, var(--theme-default, #308e87) 88%, #ffffff) 0%, var(--theme-default, #308e87) 100%);
+    --ms-primary-glow: color-mix(in srgb, var(--theme-default, #308e87) 26%, transparent);
+    --ms-primary-soft: color-mix(in srgb, var(--theme-default, #308e87) 11%, transparent);
+    --ms-primary-text: #ffffff;
+
+    --ms-bg: #f3f5f9;
+    --ms-surface: #ffffff;
+    --ms-surface-elevated: #f7f9fc;
+    --ms-surface-hover: #edf1f7;
+    --ms-card-bg: #ffffff;
+    --ms-card-border: #e2e8f0;
+    --ms-card-border-hover: color-mix(in srgb, var(--theme-default, #308e87) 60%, #cbd5e1);
+    --ms-divider: #e6ecf2;
+
+    --ms-text-main: #0f172a;
+    --ms-text-muted: #526071;
+    --ms-text-subtle: #8b97a8;
+
+    --ms-header-bg: rgba(255, 255, 255, 0.94);
+    --ms-header-border: #e2e8f0;
+    --ms-header-icon: #1e293b;
+    --ms-sidebar-bg: #ffffff;
+    --ms-bottom-nav-bg: rgba(255, 255, 255, 0.96);
+
+    --ms-input-bg: #ffffff;
+    --ms-input-border: #cbd5e1;
+    --ms-input-text: #0f172a;
+
+    --ms-search-bg: #f1f5f9;
+    --ms-search-border: #dbe3ee;
+    --ms-search-focus-bg: #ffffff;
+
+    --ms-success: #059669;
+    --ms-success-bg: rgba(16, 185, 129, 0.12);
+    --ms-success-border: rgba(16, 185, 129, 0.30);
+
+    --ms-danger: #dc2626;
+    --ms-danger-bg: rgba(239, 68, 68, 0.11);
+    --ms-danger-border: rgba(239, 68, 68, 0.30);
+
+    --ms-warning: #d97706;
+    --ms-warning-bg: rgba(245, 158, 11, 0.12);
+    --ms-warning-border: rgba(245, 158, 11, 0.32);
+
+    --ms-info: #0284c7;
+    --ms-info-bg: rgba(14, 165, 233, 0.11);
+    --ms-info-border: rgba(14, 165, 233, 0.30);
+
+    --ms-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --ms-shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    --ms-shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.13);
+}
+
+html[data-theme="dark"] {
+    --ms-tenant-color: var(--theme-default, #308e87);
+    /* Aclara ligeramente colores de tenant oscuros para contraste AAA sobre fondo oscuro */
+    --ms-primary: color-mix(in srgb, var(--theme-default, #308e87) 72%, #ffffff);
+    --ms-primary-dark: var(--theme-default, #308e87);
+    --ms-primary-light: color-mix(in srgb, var(--theme-default, #308e87) 55%, #ffffff);
+    --ms-primary-gradient: linear-gradient(135deg, color-mix(in srgb, var(--theme-default, #308e87) 76%, #ffffff) 0%, var(--theme-default, #308e87) 100%);
+    --ms-primary-glow: color-mix(in srgb, var(--theme-default, #308e87) 42%, transparent);
+    --ms-primary-soft: color-mix(in srgb, var(--theme-default, #308e87) 22%, transparent);
+    --ms-primary-text: #ffffff;
+
+    --ms-bg: #111318;
+    --ms-surface: #181b22;
+    --ms-surface-elevated: #212530;
+    --ms-surface-hover: #2a303e;
+    --ms-card-bg: #181b22;
+    --ms-card-border: #2c3342;
+    --ms-card-border-hover: color-mix(in srgb, var(--theme-default, #308e87) 70%, #ffffff);
+    --ms-divider: rgba(255, 255, 255, 0.08);
+
+    --ms-text-main: #f4f6fa;
+    --ms-text-muted: #9aa4b6;
+    --ms-text-subtle: #6b768c;
+
+    --ms-header-bg: rgba(17, 19, 24, 0.94);
+    --ms-header-border: #282e3b;
+    --ms-header-icon: #f4f6fa;
+    --ms-sidebar-bg: #14171d;
+    --ms-bottom-nav-bg: rgba(20, 23, 29, 0.96);
+
+    --ms-input-bg: #13161c;
+    --ms-input-border: #313847;
+    --ms-input-text: #f4f6fa;
+
+    --ms-search-bg: rgba(255, 255, 255, 0.06);
+    --ms-search-border: rgba(255, 255, 255, 0.12);
+    --ms-search-focus-bg: #151820;
+
+    --ms-success: #34d399;
+    --ms-success-bg: rgba(52, 211, 153, 0.14);
+    --ms-success-border: rgba(52, 211, 153, 0.34);
+
+    --ms-danger: #f87171;
+    --ms-danger-bg: rgba(248, 113, 113, 0.14);
+    --ms-danger-border: rgba(248, 113, 113, 0.34);
+
+    --ms-warning: #fbbf24;
+    --ms-warning-bg: rgba(251, 191, 36, 0.14);
+    --ms-warning-border: rgba(251, 191, 36, 0.34);
+
+    --ms-info: #38bdf8;
+    --ms-info-bg: rgba(56, 189, 248, 0.14);
+    --ms-info-border: rgba(56, 189, 248, 0.34);
+
+    --ms-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+    --ms-shadow-md: 0 8px 22px rgba(0, 0, 0, 0.50);
+    --ms-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+   2. RESET & OVERRIDES SOBRE LEGACY custom.css / style.css
+   ========================================================================== */
+body.ms-tenant-shell {
+    background-color: var(--ms-bg) !important;
+    color: var(--ms-text-main) !important;
+    font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+body.ms-tenant-shell .container-fluid,
+body.ms-tenant-shell .page-wrapper,
+body.ms-tenant-shell .page-body-wrapper,
+body.ms-tenant-shell .page-body {
+    background-color: transparent !important;
+}
+
+body.ms-tenant-shell .card {
+    background-color: var(--ms-card-bg);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 12px !important;
+    color: var(--ms-text-main);
+    box-shadow: var(--ms-shadow-sm);
+}
+
+body.ms-tenant-shell .card-header {
+    background-color: var(--ms-surface-elevated);
+    border-bottom: 1px solid var(--ms-divider);
+    border-top-left-radius: 11px !important;
+    border-top-right-radius: 11px !important;
+    color: var(--ms-text-main);
+    z-index: 10 !important;
+}
+
+body.ms-tenant-shell .card-body {
+    border-radius: 0 0 11px 11px !important;
+}
+
+body.ms-tenant-shell .card-footer {
+    background-color: var(--ms-surface-elevated);
+    border-top: 1px solid var(--ms-divider);
+    color: var(--ms-text-muted);
+    border-bottom-left-radius: 11px !important;
+    border-bottom-right-radius: 11px !important;
+}
+
+/* Bootstrap 5 inputs / modals / tables adaptados a Dark & Light */
+body.ms-tenant-shell .form-control,
+body.ms-tenant-shell .form-select {
+    background-color: var(--ms-input-bg);
+    border-color: var(--ms-input-border);
+    color: var(--ms-input-text);
+    border-radius: 9px;
+}
+
+body.ms-tenant-shell .form-control:focus,
+body.ms-tenant-shell .form-select:focus {
+    background-color: var(--ms-input-bg);
+    color: var(--ms-input-text);
+    border-color: var(--ms-primary);
+    box-shadow: 0 0 0 3px var(--ms-primary-glow);
+}
+
+body.ms-tenant-shell .input-group-text {
+    background-color: var(--ms-surface-elevated);
+    border-color: var(--ms-input-border);
+    color: var(--ms-text-muted);
+}
+
+/* Centra horizontalmente todos los modales Bootstrap incluso en viewports < 576px con max-width */
+body.ms-tenant-shell .modal-dialog:not(.modal-fullscreen):not(.modal-fullscreen-sm-down):not(.modal-fullscreen-md-down):not(.modal-fullscreen-lg-down):not(.modal-fullscreen-xl-down):not(.modal-fullscreen-xxl-down) {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: calc(100% - 1.25rem);
+}
+
+body.ms-tenant-shell .modal-content {
+    background-color: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 16px;
+    color: var(--ms-text-main);
+    box-shadow: var(--ms-shadow-lg);
+}
+
+body.ms-tenant-shell .modal-header {
+    border-bottom-color: var(--ms-divider);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* Evita que Admiro style.css posicione .btn-close en absolute tapando botones del header */
+body.ms-tenant-shell .modal-header .btn-close {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+}
+
+.ms-modal-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface);
+    color: var(--ms-text-main);
+    font-size: 0.85rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.ms-modal-icon-btn:hover {
+    background: var(--ms-surface-hover);
+    border-color: var(--ms-primary);
+    color: var(--ms-primary);
+}
+
+.ms-modal-close-btn:hover {
+    background: var(--ms-danger-bg);
+    border-color: var(--ms-danger-border);
+    color: var(--ms-danger);
+}
+
+.ms-modal-neutral-btn {
+    border: 1px solid var(--ms-card-border) !important;
+    background: var(--ms-surface-elevated) !important;
+    color: var(--ms-text-main) !important;
+    font-weight: 600;
+}
+
+.ms-modal-neutral-btn:hover {
+    border-color: var(--ms-primary) !important;
+    color: var(--ms-primary) !important;
+    background: var(--ms-primary-soft) !important;
+}
+
+body.ms-tenant-shell .modal-footer {
+    border-top-color: var(--ms-divider);
+}
+
+body.ms-tenant-shell .dropdown-menu {
+    background-color: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 14px;
+    box-shadow: var(--ms-shadow-lg);
+    color: var(--ms-text-main);
+}
+
+body.ms-tenant-shell .dropdown-item {
+    color: var(--ms-text-main);
+    border-radius: 8px;
+}
+
+body.ms-tenant-shell .dropdown-item:hover,
+body.ms-tenant-shell .dropdown-item:focus {
+    background-color: var(--ms-surface-hover);
+    color: var(--ms-primary);
+}
+
+body.ms-tenant-shell .dropdown-divider {
+    border-top-color: var(--ms-divider);
+}
+
+body.ms-tenant-shell .table {
+    color: var(--ms-text-main);
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: var(--ms-surface-elevated);
+    --bs-table-hover-bg: var(--ms-surface-hover);
+    --bs-table-border-color: var(--ms-divider);
+    border-color: var(--ms-divider);
+}
+
+body.ms-tenant-shell .table thead th {
+    background-color: var(--ms-surface-elevated);
+    color: var(--ms-text-muted);
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--ms-card-border);
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .bg-white,
+html[data-theme="dark"] body.ms-tenant-shell .bg-light {
+    background-color: var(--ms-surface-elevated) !important;
+    color: var(--ms-text-main) !important;
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .text-dark {
+    color: var(--ms-text-main) !important;
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .text-muted {
+    color: var(--ms-text-muted) !important;
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .border,
+html[data-theme="dark"] body.ms-tenant-shell .border-top,
+html[data-theme="dark"] body.ms-tenant-shell .border-bottom {
+    border-color: var(--ms-card-border) !important;
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .btn-light {
+    background-color: var(--ms-surface-elevated);
+    border-color: var(--ms-card-border);
+    color: var(--ms-text-main);
+}
+
+html[data-theme="dark"] body.ms-tenant-shell .btn-close:not(.btn-close-white) {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
+
+/* Botones primarios siempre con color dinámico del Tenant */
+body.ms-tenant-shell .btn-primary {
+    background: var(--ms-primary-gradient) !important;
+    border-color: transparent !important;
+    color: var(--ms-primary-text) !important;
+    box-shadow: 0 3px 10px var(--ms-primary-glow);
+}
+
+body.ms-tenant-shell .btn-primary:hover,
+body.ms-tenant-shell .btn-primary:focus {
+    filter: brightness(1.07);
+    color: var(--ms-primary-text) !important;
+    box-shadow: 0 5px 14px var(--ms-primary-glow);
+}
+
+body.ms-tenant-shell .btn-outline-primary {
+    color: var(--ms-primary) !important;
+    border-color: var(--ms-primary) !important;
+}
+
+body.ms-tenant-shell .btn-outline-primary:hover {
+    background: var(--ms-primary-gradient) !important;
+    color: var(--ms-primary-text) !important;
+}
+
+body.ms-tenant-shell .text-primary {
+    color: var(--ms-primary) !important;
+}
+
+body.ms-tenant-shell .bg-primary {
+    background-color: var(--ms-primary-dark) !important;
+}
+
+/* SweetAlert2 siempre por encima de overlays/modales + soporte Dark Mode */
+.swal2-above-overlay,
+.swal2-container {
+    z-index: 20050 !important;
+}
+
+html[data-theme="dark"] .swal2-popup {
+    background: var(--ms-surface) !important;
+    color: var(--ms-text-main) !important;
+    border: 1px solid var(--ms-card-border);
+}
+
+html[data-theme="dark"] .swal2-title,
+html[data-theme="dark"] .swal2-html-container {
+    color: var(--ms-text-main) !important;
+}
+
+html[data-theme="dark"] .profile-sidebar {
+    background-color: var(--ms-surface) !important;
+    color: var(--ms-text-main) !important;
+    border-left: 1px solid var(--ms-card-border);
+}
+
+html[data-theme="dark"] .profile-sidebar-footer {
+    background-color: var(--ms-surface-elevated) !important;
+    border-top-color: var(--ms-card-border) !important;
+}
+
+html[data-theme="dark"] .cu-content {
+    background: var(--ms-surface) !important;
+    color: var(--ms-text-main) !important;
+    border: 1px solid var(--ms-card-border);
+}
+
+html[data-theme="dark"] .cu-header {
+    border-bottom-color: var(--ms-divider) !important;
+}
+
+html[data-theme="dark"] .cu-header h3 {
+    color: var(--ms-text-main) !important;
+}
+
+/* ==========================================================================
+   3. APP SHELL & STICKY GLASSMORPHIC TOPBAR
+   ========================================================================== */
+.ms-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--ms-bg);
+    color: var(--ms-text-main);
+}
+
+.ms-topbar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 58px;
+    background: var(--ms-header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 2px solid color-mix(in srgb, var(--theme-default, #308e87) 30%, var(--ms-header-border));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    z-index: 1045;
+    box-shadow: var(--ms-shadow-sm);
+    flex-shrink: 0;
+}
+
+.ms-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.ms-topbar-center {
+    flex: 1;
+    max-width: 480px;
+    min-width: 0;
+    position: relative;
+}
+
+.ms-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.ms-sidebar-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    color: var(--ms-header-icon);
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.ms-sidebar-toggle-btn:hover {
+    background: var(--ms-surface-hover);
+    color: var(--ms-primary);
+    border-color: var(--ms-primary);
+}
+
+.ms-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none !important;
+    color: var(--ms-text-main) !important;
+}
+
+.ms-brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: transparent;
+    padding: 0;
+    border: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14));
+}
+
+.ms-brand-name {
+    font-size: 0.96rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ms-text-main);
+    max-width: 145px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ms-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ms-success);
+    background: var(--ms-success-bg);
+    border: 1px solid var(--ms-success-border);
+    padding: 1px 6px;
+    border-radius: 999px;
+    width: fit-content;
+}
+
+.ms-pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ms-success);
+    animation: msPulse 2s infinite;
+}
+
+@keyframes msPulse {
+    0% { transform: scale(0.92); opacity: 0.75; }
+    50% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(0.92); opacity: 0.75; }
+}
+
+.ms-tenant-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    background: var(--ms-surface-elevated);
+    border: 1.5px solid var(--ms-primary);
+    color: var(--ms-text-main);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    max-width: 185px;
+}
+
+.ms-tenant-pill-btn:hover {
+    background: var(--ms-primary-soft);
+    transform: translateY(-1px);
+}
+
+.ms-tenant-pill-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+}
+
+.ms-crown-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    transition: transform 0.18s ease;
+}
+
+.ms-crown-btn:hover {
+    transform: translateY(-1px) scale(1.04);
+}
+
+/* Buscador Global en el Topbar */
+.ms-topbar-search-box {
+    width: 100%;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ms-search-bg);
+    border: 1.5px solid var(--ms-search-border);
+    border-radius: 9999px;
+    padding: 0 6px 0 13px;
+    transition: all 0.18s ease;
+}
+
+.ms-topbar-search-box:focus-within {
+    background: var(--ms-search-focus-bg);
+    border-color: var(--ms-primary);
+    box-shadow: 0 0 0 3px var(--ms-primary-glow);
+}
+
+.ms-topbar-search-icon {
+    color: var(--ms-text-subtle);
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
+
+.ms-topbar-search-box:focus-within .ms-topbar-search-icon {
+    color: var(--ms-primary);
+}
+
+.ms-topbar-search-field {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--ms-text-main) !important;
+    font-size: 0.84rem;
+    font-weight: 500;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 4px;
+}
+
+.ms-topbar-search-field::placeholder {
+    color: var(--ms-text-subtle);
+}
+
+.ms-topbar-search-clear {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ms-text-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ms-topbar-search-clear:hover {
+    background: var(--ms-danger-bg);
+    color: var(--ms-danger);
+}
+
+.ms-topbar-date-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ms-text-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.16s ease;
+}
+
+.ms-topbar-date-btn:hover {
+    background: var(--ms-surface-hover);
+    color: var(--ms-text-main);
+}
+
+.ms-topbar-date-btn.has-filter,
+.ms-topbar-date-btn.open {
+    background: var(--ms-primary-soft);
+    color: var(--ms-primary);
+    border-color: color-mix(in srgb, var(--theme-default, #308e87) 30%, transparent);
+}
+
+.ms-date-active-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ms-primary);
+    display: inline-block;
+}
+
+.ms-date-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 16px;
+    box-shadow: var(--ms-shadow-lg);
+    padding: 14px;
+    z-index: 1090;
+}
+
+.ms-preset-chip {
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-main);
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ms-preset-chip:hover {
+    border-color: var(--ms-primary);
+    color: var(--ms-primary);
+}
+
+.ms-preset-chip.active {
+    background: var(--ms-primary-gradient);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 2px 8px var(--ms-primary-glow);
+}
+
+/* Botones de Carritos / Accesos rápidos en Topbar Right */
+.ms-nav-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    color: var(--ms-text-main) !important;
+    text-decoration: none !important;
+    font-size: 0.94rem;
+    transition: all 0.16s ease;
+}
+
+.ms-nav-icon-btn:hover,
+.ms-nav-icon-btn.active {
+    background: var(--ms-primary-gradient);
+    border-color: transparent;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px var(--ms-primary-glow);
+}
+
+.ms-nav-icon-btn.has-pending {
+    border-color: var(--ms-primary);
+    color: var(--ms-primary) !important;
+    background: var(--ms-primary-soft);
+}
+
+.ms-nav-icon-btn.has-pending:hover {
+    color: #ffffff !important;
+}
+
+.ms-cart-counter {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--ms-surface);
+    line-height: 1;
+}
+
+.ms-cart-counter.warning {
+    background: #f59e0b;
+    color: #111827;
+}
+
+/* User Profile Pill */
+.ms-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 999px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    color: var(--ms-text-main);
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: all 0.16s ease;
+}
+
+.ms-user-pill::after {
+    display: none !important;
+}
+
+.ms-user-pill:hover {
+    background: var(--ms-surface-hover);
+    border-color: var(--ms-primary);
+}
+
+.ms-user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--ms-primary);
+}
+
+.ms-user-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   4. LAYOUT BODY & SIDEBAR DOCK (68px -> 250px hover en Desktop, Drawer en Móvil)
+   ========================================================================== */
+.ms-layout-body {
+    display: flex;
+    flex: 1;
+    position: relative;
+    min-height: calc(100vh - 58px);
+}
+
+.ms-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1054;
+}
+
+.ms-sidebar-backdrop.show {
+    display: block;
+}
+
+.ms-sidebar {
+    background: var(--ms-sidebar-bg);
+    border-right: 1px solid var(--ms-card-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ms-sidebar-scrollable {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 0;
+}
+
+.ms-sidebar-scrollable::-webkit-scrollbar {
+    width: 4px;
+}
+
+.ms-sidebar-scrollable::-webkit-scrollbar-thumb {
+    background: var(--ms-card-border);
+    border-radius: 4px;
+}
+
+.ms-sidebar-group-title {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ms-text-subtle);
+    padding: 10px 18px 4px 18px;
+}
+
+.ms-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 14px;
+    margin: 2px 8px;
+    border-radius: 10px;
+    color: var(--ms-text-muted) !important;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.16s ease;
+}
+
+.ms-sidebar-link i {
+    width: 22px;
+    text-align: center;
+    font-size: 1.04rem;
+    color: var(--ms-primary);
+    flex-shrink: 0;
+}
+
+.ms-sidebar-link:hover {
+    background: var(--ms-surface-hover);
+    color: var(--ms-text-main) !important;
+}
+
+.ms-sidebar-link.active {
+    background: var(--ms-primary-gradient);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px var(--ms-primary-glow);
+}
+
+.ms-sidebar-link.active i {
+    color: #ffffff !important;
+}
+
+.ms-sidebar-footer {
+    padding: 10px 8px;
+    border-top: 1px solid var(--ms-divider);
+}
+
+.ms-main-canvas {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ms-content-wrapper {
+    flex: 1;
+    padding: 12px 16px 24px 16px;
+}
+
+/* Desktop Collapsible Hover Sidebar + Viewport-Fitted Boxed Shell */
+@media (min-width: 992px) {
+    html:not(.ms-forced-portrait) body.ms-tenant-shell {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    html:not(.ms-forced-portrait) .ms-shell {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    html:not(.ms-forced-portrait) .ms-layout-body {
+        height: calc(100vh - 58px);
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar-dock {
+        width: 68px;
+        min-width: 68px;
+        max-width: 68px;
+        flex-shrink: 0;
+        height: 100%;
+        position: relative;
+        z-index: 1040;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 68px;
+        height: 100%;
+        transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar .ms-sidebar-label,
+    html:not(.ms-forced-portrait) .ms-sidebar .ms-sidebar-group-title {
+        display: none;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar .ms-sidebar-link {
+        justify-content: center;
+        padding: 10px 0;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar-dock:hover .ms-sidebar,
+    html:not(.ms-forced-portrait) .ms-sidebar:hover {
+        width: 248px;
+        box-shadow: 10px 0 32px rgba(0, 0, 0, 0.24);
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar-dock:hover .ms-sidebar-label,
+    html:not(.ms-forced-portrait) .ms-sidebar:hover .ms-sidebar-label {
+        display: inline-block;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar-dock:hover .ms-sidebar-group-title,
+    html:not(.ms-forced-portrait) .ms-sidebar:hover .ms-sidebar-group-title {
+        display: block;
+    }
+
+    html:not(.ms-forced-portrait) .ms-sidebar-dock:hover .ms-sidebar-link,
+    html:not(.ms-forced-portrait) .ms-sidebar:hover .ms-sidebar-link {
+        justify-content: flex-start;
+        padding: 9px 14px;
+    }
+
+    html:not(.ms-forced-portrait) .ms-main-canvas {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    /* En vistas con listado paginado (.ms-results-scrollable), encuadre fijo + scroll interno */
+    html:not(.ms-forced-portrait) .ms-content-wrapper {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 12px 18px 66px 18px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ms-card-border) transparent;
+    }
+
+    html:not(.ms-forced-portrait) .ms-content-wrapper:has(.ms-results-scrollable) {
+        overflow: hidden;
+        padding: 10px 18px 0 18px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    html:not(.ms-forced-portrait) .ms-content-wrapper:has(.ms-results-scrollable) > div {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    html:not(.ms-forced-portrait) .ms-results-scrollable {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 2px 4px 66px 2px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ms-card-border) transparent;
+    }
+
+    html:not(.ms-forced-portrait) .ms-results-scrollable::-webkit-scrollbar,
+    html:not(.ms-forced-portrait) .ms-content-wrapper::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    html:not(.ms-forced-portrait) .ms-results-scrollable::-webkit-scrollbar-thumb,
+    html:not(.ms-forced-portrait) .ms-content-wrapper::-webkit-scrollbar-thumb {
+        background: var(--ms-card-border);
+        border-radius: 999px;
+    }
+}
+
+/* Mobile / Forced-Portrait Sidebar Drawer */
+@media (max-width: 991.98px) {
+    .ms-sidebar-dock {
+        width: 0;
+        flex-shrink: 0;
+    }
+
+    .ms-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 268px;
+        z-index: 1060;
+        transform: translateX(-105%);
+        transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--ms-shadow-lg);
+    }
+
+    .ms-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .ms-content-wrapper {
+        padding: 10px 10px 84px 10px;
+    }
+}
+
+html.ms-forced-portrait .ms-sidebar-dock {
+    width: 0 !important;
+    min-width: 0 !important;
+}
+
+html.ms-forced-portrait .ms-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 268px !important;
+    z-index: 1060;
+    transform: translateX(-105%);
+    transition: transform 0.24s ease;
+}
+
+html.ms-forced-portrait .ms-sidebar.mobile-open {
+    transform: translateX(0);
+}
+
+html.ms-forced-portrait .ms-content-wrapper {
+    padding: 10px 10px 86px 10px !important;
+}
+
+/* ==========================================================================
+   5. ACTION BAR, ICON BUTTONS & VIEW SWITCHER
+   ========================================================================== */
+.ms-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.ms-action-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--ms-text-main);
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+.ms-action-title i {
+    color: var(--ms-primary);
+}
+
+.ms-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.ms-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface);
+    color: var(--ms-text-main) !important;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-decoration: none !important;
+    box-shadow: var(--ms-shadow-sm);
+}
+
+.ms-icon-btn:hover {
+    background: var(--ms-surface-hover);
+    border-color: var(--ms-primary);
+    transform: translateY(-1px);
+}
+
+.ms-icon-btn.btn-primary-ms {
+    background: var(--ms-primary-gradient) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px var(--ms-primary-glow);
+}
+
+.ms-icon-btn.btn-primary-ms:hover {
+    filter: brightness(1.07);
+}
+
+.ms-view-switch {
+    display: inline-flex;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.ms-view-switch button {
+    border: none;
+    background: transparent;
+    color: var(--ms-text-muted);
+    width: 32px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.ms-view-switch button.active {
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    box-shadow: 0 2px 6px var(--ms-primary-glow);
+}
+
+.ms-micro-btn {
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-muted);
+    font-size: 0.76rem;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: all 0.15s ease;
+}
+
+.ms-micro-btn:hover {
+    background: var(--ms-primary);
+    border-color: var(--ms-primary);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.ms-micro-btn.danger:hover {
+    background: var(--ms-danger);
+    border-color: var(--ms-danger);
+    color: #ffffff !important;
+}
+
+.ms-micro-btn.success:hover {
+    background: var(--ms-success);
+    border-color: var(--ms-success);
+    color: #ffffff !important;
+}
+
+.ms-micro-btn.warning:hover {
+    background: var(--ms-warning);
+    border-color: var(--ms-warning);
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   6. TARJETAS DE TRANSACCIONES (VENTAS, COMPRAS, PRÉSTAMOS) + AVATARES
+   ========================================================================== */
+.venta-card-item,
+.compra-card-item,
+.prestamo-card-item {
+    background: var(--ms-card-bg) !important;
+    border: 1px solid var(--ms-card-border) !important;
+    border-radius: 13px !important;
+    box-shadow: var(--ms-shadow-sm);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: visible !important;
+}
+
+.venta-card-item:hover,
+.compra-card-item:hover,
+.prestamo-card-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--ms-card-border-hover) !important;
+    box-shadow: var(--ms-shadow-md);
+}
+
+.venta-card-item.is-cancelled,
+.compra-card-item.is-cancelled,
+.prestamo-card-item.is-cancelled {
+    opacity: 0.72;
+    border: 1.5px dashed var(--ms-text-subtle) !important;
+    background: var(--ms-surface-elevated) !important;
+}
+
+.venta-card-item.is-cancelled .venta-item-img,
+.compra-card-item.is-cancelled .venta-item-img,
+.prestamo-card-item.is-cancelled .venta-item-img {
+    filter: grayscale(100%) opacity(0.65);
+}
+
+.venta-items-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    padding: 8px 4px 4px 4px;
+    min-height: 54px;
+}
+
+.venta-item-wrap {
+    position: relative;
+    margin-left: -11px;
+    transition: transform 0.18s ease, z-index 0s;
+    z-index: 1;
+}
+
+.venta-item-wrap:first-child {
+    margin-left: 0;
+}
+
+.venta-item-wrap:hover {
+    transform: scale(1.22) translateY(-2px);
+    z-index: 20;
+}
+
+.venta-item-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--ms-surface);
+    background: var(--ms-surface-elevated);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.venta-item-qty {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ms-primary-dark);
+    color: #ffffff;
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    line-height: 1.25;
+}
+
+.venta-ghost-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin-left: -10px;
+    background: var(--ms-primary-soft);
+    border: 2px solid var(--ms-primary);
+    color: var(--ms-primary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+}
+
+/* Badges Financieros estilo FADI */
+.ms-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    width: 100%;
+}
+
+.ms-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ms-badge-total {
+    background: var(--ms-primary-soft);
+    color: var(--ms-primary);
+    border: 1px solid color-mix(in srgb, var(--theme-default, #308e87) 35%, transparent);
+}
+
+.ms-badge-efectivo {
+    background: var(--ms-success-bg);
+    color: var(--ms-success);
+    border: 1px solid var(--ms-success-border);
+}
+
+.ms-badge-qr {
+    background: var(--ms-info-bg);
+    color: var(--ms-info);
+    border: 1px solid var(--ms-info-border);
+}
+
+.ms-badge-credito {
+    background: var(--ms-warning-bg);
+    color: var(--ms-warning);
+    border: 1px solid var(--ms-warning-border);
+}
+
+.ms-badge-vence {
+    background: var(--ms-danger-bg);
+    color: var(--ms-danger);
+    border: 1px solid var(--ms-danger-border);
+}
+
+/* ==========================================================================
+   7. GRID DE PRODUCTOS BENTO & TARJETAS DE RESULTADOS (CRUD)
+   ========================================================================== */
+.ms-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+}
+
+@media (max-width: 1399.98px) {
+    .ms-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 991.98px) {
+    .ms-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 575.98px) {
+    .ms-product-grid { grid-template-columns: 1fr; }
+}
+
+.ms-product-card {
+    background: var(--ms-card-bg);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--ms-shadow-sm);
+    transition: all 0.18s ease;
+}
+
+.ms-product-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ms-card-border-hover);
+    box-shadow: var(--ms-shadow-md);
+}
+
+.ms-product-card-body {
+    padding: 11px;
+    display: flex;
+    gap: 11px;
+    flex: 1;
+}
+
+.ms-product-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--ms-card-border);
+    background: var(--ms-surface-elevated);
+    flex-shrink: 0;
+}
+
+.ms-price-strip {
+    display: flex;
+    border-top: 1px solid var(--ms-divider);
+    background: var(--ms-surface-elevated);
+}
+
+.ms-price-box {
+    flex: 1;
+    padding: 6px 4px;
+    text-align: center;
+    border-right: 1px solid var(--ms-divider);
+}
+
+.ms-price-box:last-child {
+    border-right: none;
+}
+
+.ms-price-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--ms-text-subtle);
+    letter-spacing: 0.03em;
+}
+
+.ms-price-value {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--ms-text-main);
+}
+
+.ms-stock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.ms-stock-high {
+    background: var(--ms-surface-elevated);
+    color: var(--ms-text-main);
+    border: 1px solid var(--ms-card-border);
+}
+
+.ms-stock-low {
+    background: var(--ms-warning-bg);
+    color: var(--ms-warning);
+    border: 1px solid var(--ms-warning-border);
+}
+
+.ms-stock-zero {
+    background: var(--ms-danger-bg);
+    color: var(--ms-danger);
+    border: 1px solid var(--ms-danger-border);
+}
+
+/* Grid de Tarjetas CRUD (Clientes, Categorías, Usuarios, Movimientos, Kardex, etc.) */
+.ms-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 1299.98px) {
+    .ms-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 991.98px) {
+    .ms-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 575.98px) {
+    .ms-card-grid { grid-template-columns: 1fr; }
+}
+
+.ms-result-card {
+    background: var(--ms-card-bg);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--ms-shadow-sm);
+    transition: all 0.16s ease;
+}
+
+.ms-result-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ms-card-border-hover);
+    box-shadow: var(--ms-shadow-md);
+}
+
+.ms-card-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.ms-card-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    color: var(--ms-text-muted);
+}
+
+/* ==========================================================================
+   8. MOBILE BOTTOM NAVIGATION BAR (5 BOTONES + FAB CENTRAL) & MENU TILES
+   ========================================================================== */
+.ms-mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 62px;
+    background: var(--ms-bottom-nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--ms-card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 6px;
+    z-index: 1045;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.10);
+}
+
+@media (min-width: 992px) {
+    html:not(.ms-forced-portrait) .ms-mobile-nav {
+        display: none !important;
+    }
+}
+
+html.ms-forced-portrait .ms-mobile-nav {
+    display: flex !important;
+}
+
+body.keyboard-open .ms-mobile-nav,
+body.keyboard-open .paginate-bar-fixed {
+    display: none !important;
+}
+
+.ms-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    height: 100%;
+    color: var(--ms-text-muted) !important;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-decoration: none !important;
+    background: transparent;
+    border: none;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+.ms-nav-item i {
+    font-size: 1.12rem;
+    margin-bottom: 2px;
+}
+
+.ms-nav-item.active,
+.ms-nav-item:hover {
+    color: var(--ms-primary) !important;
+}
+
+.ms-nav-center-btn {
+    position: relative;
+    top: -12px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--ms-primary-gradient);
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px var(--ms-primary-glow);
+    border: 3px solid var(--ms-surface);
+    transition: transform 0.16s ease;
+}
+
+.ms-nav-center-btn:active {
+    transform: scale(0.92);
+}
+
+.ms-nav-center-btn i {
+    font-size: 1.25rem;
+    margin: 0 !important;
+}
+
+.ms-mobile-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 6px;
+    border-radius: 13px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    color: var(--ms-text-main) !important;
+    text-decoration: none !important;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.15s ease;
+}
+
+.ms-mobile-tile:hover {
+    border-color: var(--ms-primary);
+    background: var(--ms-primary-soft);
+    transform: translateY(-1px);
+}
+
+.ms-mobile-tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.08rem;
+}
+
+/* ==========================================================================
+   9. SWIPE INDICATOR, ZOOM SLIDER, SHORTCUTS & MOBILE LOAD MORE
+   ========================================================================== */
+.ms-swipe-indicator {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%) scale(0.9);
+    z-index: 15000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--ms-surface);
+    border: 2px solid var(--ms-primary);
+    color: var(--ms-text-main);
+    font-weight: 800;
+    font-size: 0.85rem;
+    box-shadow: var(--ms-shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.ms-swipe-indicator.from-left {
+    left: 16px;
+}
+
+.ms-swipe-indicator.from-right {
+    right: 16px;
+}
+
+.ms-swipe-indicator.visible {
+    opacity: 0.94;
+    transform: translateY(-50%) scale(1);
+}
+
+.ms-swipe-indicator.ready {
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    border-color: transparent;
+    transform: translateY(-50%) scale(1.06);
+}
+
+.ms-zoom-range {
+    accent-color: var(--ms-primary);
+    cursor: pointer;
+}
+
+.ms-shortcuts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ms-shortcut-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--ms-surface-elevated);
+    border: 1px solid var(--ms-card-border);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.ms-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    border-radius: 6px;
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-bottom: 2px solid var(--ms-card-border);
+    color: var(--ms-text-main);
+}
+
+.ms-mobile-load-more-container {
+    display: none;
+    padding: 12px 0 18px 0;
+}
+
+@media (max-width: 991.98px) {
+    .ms-mobile-load-more-container {
+        display: block;
+    }
+}
+
+html.ms-forced-portrait .ms-mobile-load-more-container {
+    display: block !important;
+}
+
+.ms-load-more-card {
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-card-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+    box-shadow: var(--ms-shadow-sm);
+}
+
+.ms-btn-load-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ms-primary-gradient);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.86rem;
+    box-shadow: 0 4px 12px var(--ms-primary-glow);
+    cursor: pointer;
+}
+
+.ms-btn-load-more:disabled {
+    opacity: 0.65;
+}
+
+/* Paginador móvil oculto en escritorio, barra fija oculta en retrato */
+html.ms-forced-portrait .paginate-bar-fixed {
+    display: none !important;
+}
+
+/* Footer fijo de transacciones (venta / compra / prestamo) alineado con el sidebar dock y dark mode */
+body.ms-tenant-shell .fixed-footer {
+    background-color: var(--ms-surface) !important;
+    border-top: 1px solid var(--ms-card-border) !important;
+    color: var(--ms-text-main) !important;
+    z-index: 1030 !important;
+}
+
+@media (min-width: 992px) {
+    html:not(.ms-forced-portrait) body.ms-tenant-shell .fixed-footer {
+        left: 68px !important;
+    }
+}
+
+body.keyboard-open .fixed-footer {
+    display: none !important;
+}
+
+/* Responsive Topbar adjustments:
+   En móviles (< 992px) o modo Retrato forzado, el header muestra SOLO el logo y el buscador. */
+@media (max-width: 991.98px) {
+    .ms-topbar {
+        height: 54px;
+        padding: 0 10px;
+        gap: 10px;
+    }
+    .ms-topbar .ms-sidebar-toggle-btn,
+    .ms-topbar .ms-tenant-pill-btn,
+    .ms-topbar .ms-crown-btn,
+    .ms-topbar .ms-topbar-right,
+    .ms-topbar.has-search .ms-brand-text {
+        display: none !important;
+    }
+    .ms-topbar.no-search .ms-brand-text {
+        display: flex !important;
+    }
+    .ms-topbar.no-search .ms-live-pill {
+        display: none !important;
+    }
+    .ms-topbar-center {
+        max-width: none;
+        width: 100%;
+    }
+    .ms-topbar-date-label {
+        display: none;
+    }
+}
+
+html.ms-forced-portrait .ms-topbar {
+    height: 54px;
+    padding: 0 10px;
+    gap: 10px;
+}
+
+html.ms-forced-portrait .ms-topbar .ms-sidebar-toggle-btn,
+html.ms-forced-portrait .ms-topbar .ms-tenant-pill-btn,
+html.ms-forced-portrait .ms-topbar .ms-crown-btn,
+html.ms-forced-portrait .ms-topbar .ms-topbar-right,
+html.ms-forced-portrait .ms-topbar.has-search .ms-brand-text {
+    display: none !important;
+}
+
+html.ms-forced-portrait .ms-topbar.no-search .ms-brand-text {
+    display: flex !important;
+}
+
+html.ms-forced-portrait .ms-topbar.no-search .ms-live-pill {
+    display: none !important;
+}
+
+html.ms-forced-portrait .ms-topbar-center {
+    max-width: none;
+    width: 100%;
+}
+
+html.ms-forced-portrait .ms-topbar-date-label {
+    display: none;
+}

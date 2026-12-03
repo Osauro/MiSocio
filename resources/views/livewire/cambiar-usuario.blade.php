@@ -1,11 +1,11 @@
 <div>
-    @if($showOverlay)
-    <div class="cu-overlay" wire:click="close">
+    @if($showOverlay && canManageTenant())
+    <div class="cu-overlay" wire:click="close" x-data x-on:keydown.escape.window="$wire.close()">
         <div class="cu-content" wire:click.stop>
 
             <div class="cu-header">
                 <h3><i class="fa-solid fa-users me-2"></i>Cambiar de Usuario</h3>
-                <button type="button" class="btn-close-overlay" wire:click="close">
+                <button type="button" class="btn-close-overlay" wire:click="close" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -16,6 +16,7 @@
                 <div class="cu-users-grid">
                     @foreach($usuarios as $u)
                     <button type="button" class="cu-user-btn"
+                        wire:key="cu-user-{{ $u['id'] }}"
                         wire:click="cambiarA({{ $u['id'] }})"
                         wire:loading.attr="disabled"
                         wire:target="cambiarA({{ $u['id'] }})">
@@ -32,20 +33,15 @@
                     </button>
                     @endforeach
                 </div>
+                <p class="cu-security-note">
+                    <i class="fa-solid fa-shield-halved me-1"></i>
+                    Si cambias a un operador, deberás cerrar sesión e iniciar nuevamente para volver como Administrador.
+                </p>
             @endif
 
         </div>
     </div>
     @endif
-
-    <script>
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'F2') {
-                e.preventDefault();
-                Livewire.dispatch('openCambiarUsuario');
-            }
-        });
-    </script>
 
 <style>
     .cu-overlay {
@@ -176,5 +172,17 @@
     }
 
     .cu-user-role { font-size: 11px; }
+
+    .cu-security-note {
+        margin: 18px 0 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--ms-surface-elevated, #f8f9fa);
+        border: 1px solid var(--ms-card-border, #e9ecef);
+        color: var(--ms-text-muted, #6c757d);
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: center;
+    }
 </style>
 </div>

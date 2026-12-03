@@ -7,6 +7,7 @@ use App\Models\Producto;
 use App\Models\Movimiento;
 use App\Models\Kardex;
 use App\Models\TenantConfig;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Livewire\Component;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class Prestamos extends Component
 {
-    use WithPagination, RequiresTenant, SweetAlertTrait;
+    use WithPagination, HasPaginateState, RequiresTenant, SweetAlertTrait;
 
     public $search = '';
     public $perPage = 12;
@@ -34,8 +35,9 @@ class Prestamos extends Component
         if (!prestamosHabilitados()) {
             abort(403, 'El módulo de préstamos no está habilitado.');
         }
-        // Cargar perPage desde cookie
-        $this->perPage = isset($_COOKIE['paginatePrestamos']) ? (int)$_COOKIE['paginatePrestamos'] : 12;
+        $this->loadPaginateState('prestamos', 12);
+        $this->fecha_inicio = null;
+        $this->fecha_fin    = null;
     }
 
     public function updatingSearch()
@@ -235,15 +237,16 @@ class Prestamos extends Component
         ])->where('tenant_id', currentTenantId())->findOrFail($prestamoId);
 
         $config = TenantConfig::getOrCreateForTenant(currentTenantId());
-        /** @var \App\Services\EscposPrinterService $svc */
-        $svc = app(\App\Services\EscposPrinterService::class);
-        $job = $svc->buildPrestamoJob($prestamo, $config);
-        if ($job) {
-            $this->dispatch('enviar-a-agente',
-                agentUrl:   config('print_agent.base_url'),
-                job:        $job,
-                successMsg: 'Préstamo #' . ($prestamo->numero_folio ?? $prestamo->id) . ' enviado a imprimir'
+        $built  = app(\App\Services\DsPrinterService::class)->buildJobPrestamo($prestamo, $config);
+        if (!empty($built['ok']) && !empty($built['uri'])) {
+            $this->dispatch('print-agent',
+                uri:        $built['uri'],
+                printer:    $built['printer'] ?? '',
+                paper:      $built['paper'] ?? '80mm',
+                successMsg: 'Préstamo #' . ($prestamo->numero_folio ?? $prestamo->id) . ' enviado a DS Printer'
             );
+        } else {
+            $this->toast('error', $built['error'] ?? 'No se pudo generar la impresión para DS Printer');
         }
     }
 
@@ -252,23 +255,40 @@ class Prestamos extends Component
         $query = Prestamo::with(['cliente', 'user', 'prestamoItems.producto'])
             ->where('tenant_id', currentTenantId());
 
-        // Filtro por búsqueda
+        // Filtro por búsqueda (folio, cliente, celular, ID)
         if ($this->search) {
             $query->where(function ($q) {
                 $q->where('numero_folio', 'like', '%' . $this->search . '%')
+                    ->orWhere('id', 'like', '%' . $this->search . '%')
                     ->orWhereHas('cliente', function ($q2) {
-                        $q2->where('nombre', 'like', '%' . $this->search . '%');
+                        $q2->where('nombre', 'like', '%' . $this->search . '%')
+                            ->orWhere('celular', 'like', '%' . $this->search . '%');
                     });
             });
         }
 
-        // Filtro por fechas
+        // Filtro por fechas (opcional, sin filtro por defecto como en FADI)
         if ($this->fecha_inicio && $this->fecha_fin) {
             $query->whereDate('created_at', '>=', $this->fecha_inicio)
                 ->whereDate('created_at', '<=', $this->fecha_fin);
         }
 
-        $prestamos = $query->orderBy('id', 'desc')->paginate($this->perPage);
+        // Orden de prioridad FADI adaptado a MiSocio:
+        // 0: Pendiente, 1: Prestado vigente, 2: Vencido (Prestado expirado), 3: Devuelto / otros
+        $ahora = now()->toDateTimeString();
+        $prestamos = $query
+            ->orderByRaw(
+                "CASE
+                    WHEN estado = 'Pendiente' THEN 0
+                    WHEN estado = 'Prestado' AND (expired_at IS NULL OR expired_at >= ?) THEN 1
+                    WHEN estado = 'Prestado' AND expired_at < ? THEN 2
+                    ELSE 3
+                END ASC",
+                [$ahora, $ahora]
+            )
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate($this->perPage);
 
         return view('livewire.prestamos', [
             'prestamos' => $prestamos

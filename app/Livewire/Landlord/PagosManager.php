@@ -4,6 +4,7 @@ namespace App\Livewire\Landlord;
 
 use App\Models\Membresia;
 use App\Models\Tenant;
+use App\Traits\HasPaginateState;
 use App\Traits\SweetAlertTrait;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -13,7 +14,7 @@ use Carbon\Carbon;
 
 class PagosManager extends Component
 {
-    use WithPagination, SweetAlertTrait, WithFileUploads;
+    use WithPagination, HasPaginateState, SweetAlertTrait, WithFileUploads;
 
     public $search = '';
     public $soloPendientes = true;
@@ -30,7 +31,7 @@ class PagosManager extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginatePagos']) ? (int)$_COOKIE['paginatePagos'] : 15;
+        $this->loadPaginateState('pagos', 15);
     }
 
     public function updatingSearch()

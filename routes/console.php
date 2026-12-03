@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('greenapi:notificar-por-vencer')->daily();
 Schedule::command('prestamos:notificar-vencimiento')->dailyAt('08:00');
+Schedule::command('operaciones:notificar-pendientes')->everyMinute();

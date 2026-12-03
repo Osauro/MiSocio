@@ -1,61 +1,41 @@
-<div>
-<div class="container-fluid py-3">
-
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <h4 class="mb-0 fw-bold"><i class="fa-solid fa-clipboard-list me-2 text-primary"></i>Historial de Hospedajes</h4>
-        </div>
-        <a href="{{ route('habitaciones') }}" class="btn btn-sm btn-primary">
-            <i class="fa-solid fa-door-open me-1"></i>Panel de Habitaciones
-        </a>
-    </div>
-
-    <!-- Filtros -->
-    <div class="row g-2 mb-3">
-        <div class="col-12 col-md-5">
-            <input type="text" class="form-control form-control-sm" wire:model.live.debounce.300ms="search"
-                   placeholder="Buscar por huésped o folio...">
-        </div>
-        <div class="col-6 col-md-3">
-            <select class="form-select form-select-sm" wire:model.live="filtroEstado">
+<div x-data="{ viewMode: localStorage.getItem('ms_view_hospedajes') || 'table', setView(m) { this.viewMode = m; localStorage.setItem('ms_view_hospedajes', m); } }">
+    <div class="ms-action-bar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="ms-action-title">
+                <i class="fa-solid fa-book"></i>
+                <span>Historial de Hospedajes</span>
+            </h1>
+            <select class="form-select form-select-sm" style="width: auto; min-width: 150px;" wire:model.live="filtroEstado">
                 <option value="">Todos los estados</option>
                 <option value="activo">Activo</option>
                 <option value="finalizado">Finalizado</option>
                 <option value="cancelado">Cancelado</option>
             </select>
         </div>
+        <div class="ms-action-buttons">
+            <div class="ms-view-switch" title="Cambiar vista">
+                <button type="button" :class="{ 'active': viewMode === 'cards' }" @click="setView('cards')" title="Tarjetas">
+                    <i class="fa-solid fa-grip"></i>
+                </button>
+                <button type="button" :class="{ 'active': viewMode === 'table' }" @click="setView('table')" title="Tabla">
+                    <i class="fa-solid fa-table-list"></i>
+                </button>
+            </div>
+            <a href="{{ route('habitaciones') }}" class="ms-icon-btn btn-primary-ms">
+                <i class="fa-solid fa-door-open"></i>
+                <span class="d-none d-sm-inline">Habitaciones</span>
+            </a>
+        </div>
     </div>
 
-    <!-- Tabla -->
-    <div class="card border shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th class="small">Folio</th>
-                        <th class="small">Huésped</th>
-                        <th class="small">Habitación(es)</th>
-                        <th class="small">Entrada</th>
-                        <th class="small">Salida</th>
-                        <th class="small">Total</th>
-                        <th class="small">Estado</th>
-                        <th class="small text-center">Detalle</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($hospedajes as $hosp)
-                    <tr>
-                        <td class="fw-semibold small">#{{ $hosp->numero_folio }}</td>
-                        <td class="small">{{ $hosp->cliente?->nombre ?? '—' }}</td>
-                        <td class="small">
-                            @foreach($hosp->habitaciones as $hh)
-                                <span class="badge bg-secondary">{{ $hh->habitacion?->numero }}</span>
-                            @endforeach
-                        </td>
-                        <td class="small">{{ $hosp->fecha_entrada?->format('d/m/Y H:i') ?? '—' }}</td>
-                        <td class="small">{{ $hosp->fecha_salida_real?->format('d/m/Y H:i') ?? ($hosp->fecha_salida_estimada?->format('d/m/Y H:i') ?? '—') }}</td>
-                        <td class="fw-semibold small text-success">Bs. {{ number_format($hosp->total, 2) }}</td>
-                        <td>
+    <div class="ms-results-scrollable">
+        @if($hospedajes->count() > 0)
+            {{-- Vista Tarjetas --}}
+            <div class="ms-card-grid" x-show="viewMode === 'cards'" x-cloak>
+                @foreach($hospedajes as $hosp)
+                    <div class="ms-result-card" wire:key="hosp-card-{{ $hosp->id }}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">#{{ $hosp->numero_folio }}</span>
                             @if($hosp->estado === 'activo')
                                 <span class="badge bg-danger">Activo</span>
                             @elseif($hosp->estado === 'finalizado')
@@ -63,27 +43,95 @@
                             @else
                                 <span class="badge bg-secondary">Cancelado</span>
                             @endif
-                        </td>
-                        <td class="text-center">
-                            <button class="btn btn-xs btn-outline-primary" wire:click="verDetalles({{ $hosp->id }})">
+                        </div>
+
+                        <div class="fw-semibold small text-truncate">
+                            <i class="fa-solid fa-user me-1 text-primary"></i>{{ $hosp->cliente?->nombre ?? 'Sin huésped' }}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach($hosp->habitaciones as $hh)
+                                <span class="ms-chip"><i class="fa-solid fa-door-closed"></i> Hab. {{ $hh->habitacion?->numero }}</span>
+                            @endforeach
+                        </div>
+
+                        <div class="small text-muted">
+                            <div><i class="fa-solid fa-right-to-bracket me-1"></i>{{ $hosp->fecha_entrada?->format('d/m/Y H:i') ?? '—' }}</div>
+                            <div><i class="fa-solid fa-right-from-bracket me-1"></i>{{ $hosp->fecha_salida_real?->format('d/m/Y H:i') ?? ($hosp->fecha_salida_estimada?->format('d/m/Y H:i') ?? '—') }}</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--ms-divider) !important;">
+                            <strong class="text-success">Bs. {{ number_format($hosp->total, 2) }}</strong>
+                            <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $hosp->id }})" title="Ver detalles">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
-                            <i class="fa-solid fa-inbox fa-2x mb-2 d-block"></i>
-                            No hay hospedajes registrados
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Vista Tabla --}}
+            <div class="card" x-show="viewMode === 'table'">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Huésped</th>
+                                <th>Habitación(es)</th>
+                                <th>Entrada</th>
+                                <th>Salida</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th class="text-center">Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($hospedajes as $hosp)
+                                <tr wire:key="hosp-row-{{ $hosp->id }}">
+                                    <td class="fw-semibold small">#{{ $hosp->numero_folio }}</td>
+                                    <td class="small">{{ $hosp->cliente?->nombre ?? '—' }}</td>
+                                    <td class="small">
+                                        @foreach($hosp->habitaciones as $hh)
+                                            <span class="badge bg-secondary">{{ $hh->habitacion?->numero }}</span>
+                                        @endforeach
+                                    </td>
+                                    <td class="small text-nowrap">{{ $hosp->fecha_entrada?->format('d/m/Y H:i') ?? '—' }}</td>
+                                    <td class="small text-nowrap">{{ $hosp->fecha_salida_real?->format('d/m/Y H:i') ?? ($hosp->fecha_salida_estimada?->format('d/m/Y H:i') ?? '—') }}</td>
+                                    <td class="fw-semibold small text-success text-nowrap">Bs. {{ number_format($hosp->total, 2) }}</td>
+                                    <td>
+                                        @if($hosp->estado === 'activo')
+                                            <span class="badge bg-danger">Activo</span>
+                                        @elseif($hosp->estado === 'finalizado')
+                                            <span class="badge bg-success">Finalizado</span>
+                                        @else
+                                            <span class="badge bg-secondary">Cancelado</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $hosp->id }})" title="Ver detalles">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-inbox fa-3x text-muted opacity-50 mb-2"></i>
+                    <p class="text-muted mb-0">No hay hospedajes registrados</p>
+                </div>
+            </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $hospedajes, 'label' => 'hospedajes'])
     </div>
 
-    <div class="mt-3">{{ $hospedajes->links() }}</div>
+    @include('partials.paginate-bar', ['results' => $hospedajes, 'storageKey' => 'hospedajes'])
 
     <!-- ═══════════════════════ MODAL DETALLES ═══════════════════════ -->
     @if($mostrarModal && $hospedajeSeleccionado)
@@ -120,7 +168,7 @@
                     <hr>
                     <h6 class="fw-semibold"><i class="fa-solid fa-door-open me-1"></i>Habitaciones</h6>
                     <table class="table table-sm mb-0">
-                        <thead class="table-light">
+                        <thead>
                             <tr>
                                 <th class="small">Habitación</th>
                                 <th class="small">Modalidad</th>
@@ -149,10 +197,4 @@
         </div>
     </div>
     @endif
-
-</div>
-
-<style>
-.btn-xs { padding: .2rem .5rem; font-size: .75rem; }
-</style>
 </div>

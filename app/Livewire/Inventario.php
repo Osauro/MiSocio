@@ -273,9 +273,10 @@ class Inventario extends Component
 
             $this->toast('success', 'Inventario finalizado correctamente');
 
+            $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
+
             // Notificación WhatsApp al grupo/propietario
             try {
-                $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
                 if (!empty($config->greenapi_notif_ventas)) {
                     $inventarioNotif = InventarioModel::withoutGlobalScopes()
                         ->with('user')
@@ -290,6 +291,26 @@ class Inventario extends Component
                     }
                 }
             } catch (\Throwable) {}
+
+            // Imprimir ticket automáticamente vía DS Printer si está configurado
+            if ($config->impresion_auto_inventario) {
+                $inventarioCompleto = InventarioModel::withoutGlobalScopes()
+                    ->with(['user', 'items.producto'])
+                    ->find($this->inventarioId);
+                if ($inventarioCompleto) {
+                    $built = app(\App\Services\DsPrinterService::class)->buildJobInventario($inventarioCompleto, $config);
+                    if (!empty($built['ok']) && !empty($built['uri'])) {
+                        $this->dispatch('print-agent',
+                            uri:        $built['uri'],
+                            printer:    $built['printer'] ?? '',
+                            paper:      $built['paper'] ?? '80mm',
+                            successMsg: 'Inventario #' . ($inventarioCompleto->numero_folio ?? $inventarioCompleto->id) . ' enviado a DS Printer'
+                        );
+                        $this->dispatch('abrir-ticket-inventario-y-redirigir');
+                        return;
+                    }
+                }
+            }
 
             return redirect()->route('inventarios');
         } catch (\Exception $e) {

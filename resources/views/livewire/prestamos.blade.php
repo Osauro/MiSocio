@@ -1,215 +1,136 @@
 <div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Préstamos</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    @if ($fecha_inicio && $fecha_fin)
-                                        <button type="button" class="btn btn-outline-danger"
-                                            wire:click="limpiarFiltroFechas" title="Limpiar filtro de fechas">
-                                            <i class="fa-solid fa-times"></i>
-                                        </button>
-                                    @else
-                                        <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro"
-                                            title="Filtrar por fechas">
-                                            <i class="fa-solid fa-calendar-days"></i>
+    {{-- Action Bar estilo FADI (sin filtro de fechas por defecto, orden por prioridad) --}}
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-handshake"></i>
+            <span>Préstamos</span>
+        </h1>
+
+        <div class="ms-action-buttons">
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="crearPrestamo" title="Nuevo Préstamo">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nuevo Préstamo</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        <div class="row g-2">
+            @forelse($prestamos as $prestamo)
+                @php
+                    $estadoReal = $prestamo->estado_real;
+                    $todosItemsPrestamo = $prestamo->prestamoItems;
+                    $maxItems = 8;
+                    $totalItems = $todosItemsPrestamo->count();
+                    $restantes = max(0, $totalItems - $maxItems);
+                    $badgeClass = match($estadoReal) {
+                        'Pendiente' => 'bg-warning text-dark',
+                        'Prestado'  => 'bg-info text-dark',
+                        'Vencido'   => 'bg-danger',
+                        'Devuelto'  => 'bg-success',
+                        default     => 'bg-secondary',
+                    };
+                @endphp
+                <div class="col-12 col-md-6 col-xl-4" wire:key="prestamo-{{ $prestamo->id }}">
+                    <div class="card prestamo-card-item mb-0 {{ $estadoReal === 'Devuelto' ? 'is-cancelled' : '' }}"
+                         style="{{ $estadoReal === 'Vencido' ? 'border-color: var(--ms-danger) !important;' : ($estadoReal === 'Pendiente' ? 'border-color: var(--ms-warning) !important;' : '') }}">
+                        <div class="card-header py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="fw-bold" style="font-size: 0.94rem;">Préstamo #{{ $prestamo->numero_folio }}</span>
+                                <span class="badge {{ $badgeClass }}">{{ $estadoReal }}</span>
+                            </div>
+
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                @if ($estadoReal === 'Pendiente')
+                                    <a href="{{ route('prestamo', ['prestamoId' => $prestamo->id]) }}" class="ms-micro-btn warning" title="Continuar préstamo">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                @else
+                                    <button type="button" class="ms-micro-btn" wire:click="verDetalles({{ $prestamo->id }})" title="Ver detalles / Devolución">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    @if (!in_array($estadoReal, ['Vencido', 'Devuelto']))
+                                        <button type="button" class="ms-micro-btn success" wire:click="imprimirTicket({{ $prestamo->id }})" title="Imprimir ticket">
+                                            <i class="fa-solid fa-print"></i>
                                         </button>
                                     @endif
-                                    <input type="text" class="form-control text-start"
-                                        placeholder="Buscar préstamo..." wire:model.live="search"
-                                        style="min-width: 200px;" id="searchInput" autofocus>
-                                    <button class="btn btn-primary" wire:click="crearPrestamo"><i
-                                            class="fa-solid fa-plus"></i></button>
-                                </div>
+                                @endif
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none"
-                        style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            @if ($fecha_inicio && $fecha_fin)
-                                <button type="button" class="btn btn-outline-danger" wire:click="limpiarFiltroFechas"
-                                    title="Limpiar filtro de fechas">
-                                    <i class="fa-solid fa-times"></i>
-                                </button>
-                            @else
-                                <button class="btn btn-outline-secondary" wire:click="abrirModalFiltro"
-                                    title="Filtrar por fechas">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                </button>
-                            @endif
-                            <input type="text" class="form-control text-start" placeholder="Buscar préstamo..."
-                                wire:model.live="search" id="searchInputMobile" autofocus>
-                            <button class="btn btn-primary" wire:click="crearPrestamo"><i
-                                    class="fa-solid fa-plus"></i></button>
+                        <div class="card-body py-2 px-3 d-flex flex-column justify-content-between gap-2">
+                            <div class="venta-items-group">
+                                @forelse ($todosItemsPrestamo->take($maxItems) as $item)
+                                    <div class="venta-item-wrap" style="cursor: pointer;"
+                                         x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
+                                         title="{{ $item->producto->nombre ?? 'Producto' }} ({{ $item->cantidad }}) — Clic para ver Kardex">
+                                        <img class="venta-item-img"
+                                             src="{{ $item->producto->photo_url ?? asset('assets/images/product-placeholder.svg') }}"
+                                             alt="{{ $item->producto->nombre ?? 'Producto' }}"
+                                             data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
+                                        <span class="venta-item-qty">{{ $item->cantidad }}</span>
+                                    </div>
+                                @empty
+                                    <span class="small text-muted fst-italic">Sin ítems registrados</span>
+                                @endforelse
+
+                                @if ($restantes > 0)
+                                    <button type="button" class="venta-ghost-circle" wire:click="verDetalles({{ $prestamo->id }})"
+                                            title="{{ $restantes }} productos más">
+                                        +{{ $restantes }}
+                                    </button>
+                                @endif
+                            </div>
+
+                            <div class="ms-card-badges">
+                                <span class="ms-card-badge ms-badge-total">
+                                    <i class="fa-solid fa-coins"></i>
+                                    <strong>Bs. {{ number_format($prestamo->total, 2) }}</strong>
+                                </span>
+                                @if ($prestamo->expired_at && $estadoReal !== 'Devuelto')
+                                    <span class="ms-card-badge {{ $estadoReal === 'Vencido' ? 'ms-badge-vence' : 'ms-badge-credito' }}">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                        <span>Vence: {{ $prestamo->expired_at->format('d/m/Y') }}</span>
+                                    </span>
+                                @endif
+                                @if ($estadoReal === 'Devuelto')
+                                    <span class="ms-card-badge ms-badge-efectivo">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        <span>Dev: {{ $prestamo->updated_at->format('d/m/Y') }}</span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="card-body transaction-history pt-0 mt-1 pb-1">
-                        <div class="row g-2">
-                            @forelse($prestamos as $prestamo)
-                                @php
-                                    $estadoReal = $prestamo->estado_real;
-                                @endphp
-                                <div class="col-md-4 col-12" wire:key="prestamo-{{ $prestamo->id }}">
-                                    <div
-                                        class="card mb-0 shadow-sm {{ $estadoReal === 'Devuelto' ? 'opacity-75' : ($estadoReal === 'Vencido' ? 'border-danger' : '') }}">
-                                        <div class="card-body">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div class="flex-grow-1">
-                                                    <!-- Header: [titulo][botones] -->
-                                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                                        <h4 class="mb-0 fw-bold">
-                                                            Préstamo #{{ $prestamo->numero_folio }}
-                                                        </h4>
-                                                        <div class="d-flex gap-1">
-                                                            @if ($estadoReal === 'Pendiente')
-                                                                <a href="{{ route('prestamo', ['prestamoId' => $prestamo->id]) }}"
-                                                                    class="btn btn-sm btn-warning"
-                                                                    title="Continuar préstamo">
-                                                                    <i class="fa-solid fa-arrow-right"></i>
-                                                                </a>
-                                                            @else
-                                                                <button class="btn btn-sm btn-info"
-                                                                    wire:click="verDetalles({{ $prestamo->id }})"
-                                                                    title="Ver detalles">
-                                                                    <i class="fa-solid fa-eye"></i>
-                                                                </button>
-                                                                @if (!in_array($estadoReal, ['Vencido', 'Devuelto']))
-                                                                    <button class="btn btn-sm btn-success"
-                                                                        wire:click="imprimirTicket({{ $prestamo->id }})"
-                                                                        title="Imprimir ticket">
-                                                                        <i class="fa-solid fa-print"></i>
-                                                                    </button>
-                                                                @endif
-                                                            @endif
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Items: Avatar Group de productos -->
-                                                    @if ($prestamo->prestamoItems->count() > 0)
-                                                        @php
-                                                            $todosItemsPrestamo = $prestamo->prestamoItems;
-                                                            $maxMovilP = 8;
-                                                            $maxEscritorioP = 15;
-                                                            $totalP = $todosItemsPrestamo->count();
-                                                            $restantesMovilP = max(0, $totalP - $maxMovilP);
-                                                            $restantesEscritorioP = max(0, $totalP - $maxEscritorioP);
-                                                            $themeColorP = getThemeColor();
-                                                        @endphp
-                                                        <div class="avatar-group mb-1">
-                                                            {{-- Items 1-8: siempre visibles --}}
-                                                            @foreach ($todosItemsPrestamo->take($maxMovilP) as $item)
-                                                                <div class="avatar" style="cursor: pointer;"
-                                                                    x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                    title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                    <img src="{{ $item->producto->photo_url ?? '' }}"
-                                                                        alt="{{ $item->producto->nombre ?? 'Producto' }}"
-                                                                        data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                    <span class="quantity-badge">{{ $item->cantidad }}</span>
-                                                                </div>
-                                                            @endforeach
-                                                            {{-- Badge móvil: solo en móvil cuando total > 8 --}}
-                                                            @if ($restantesMovilP > 0)
-                                                                @php
-                                                                    $svgMovilP = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorP . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesMovilP . '</text></svg>';
-                                                                @endphp
-                                                                <div class="avatar avatar-more d-md-none"
-                                                                    title="{{ $restantesMovilP }} productos más">
-                                                                    <img src="data:image/svg+xml;base64,{{ base64_encode($svgMovilP) }}"
-                                                                        alt="+{{ $restantesMovilP }} más">
-                                                                </div>
-                                                            @endif
-                                                            {{-- Items 9-15: solo en escritorio --}}
-                                                            @foreach ($todosItemsPrestamo->slice($maxMovilP, $maxEscritorioP - $maxMovilP) as $item)
-                                                                <div class="avatar d-none d-md-inline-block" style="cursor: pointer;"
-                                                                    x-on:click="$dispatch('mostrarKardex', { productoId: {{ $item->producto_id }} })"
-                                                                    title="{{ $item->producto->nombre ?? 'Producto' }} - Clic para ver Kardex">
-                                                                    <img src="{{ $item->producto->photo_url ?? '' }}"
-                                                                        alt="{{ $item->producto->nombre ?? 'Producto' }}"
-                                                                        data-fallback="{{ asset('assets/images/product-placeholder.svg') }}">
-                                                                    <span class="quantity-badge">{{ $item->cantidad }}</span>
-                                                                </div>
-                                                            @endforeach
-                                                            {{-- Badge escritorio: solo en escritorio cuando total > 15 --}}
-                                                            @if ($restantesEscritorioP > 0)
-                                                                @php
-                                                                    $svgEscritorioP = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="' . $themeColorP . '"/><text x="20" y="25" font-family="Arial,sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="white">+' . $restantesEscritorioP . '</text></svg>';
-                                                                @endphp
-                                                                <div class="avatar avatar-more d-none d-md-inline-block"
-                                                                    title="{{ $restantesEscritorioP }} productos más">
-                                                                    <img src="data:image/svg+xml;base64,{{ base64_encode($svgEscritorioP) }}"
-                                                                        alt="+{{ $restantesEscritorioP }} más">
-                                                                </div>
-                                                            @endif
-                                                        </div>
-                                                    @endif
-
-                                                    <!-- Monto y Vencimiento -->
-                                                    <div class="d-flex gap-2 flex-wrap mb-1">
-                                                        <span class="badge bg-primary">
-                                                            <i class="fa-solid fa-coins me-1"></i>
-                                                            Bs. {{ number_format($prestamo->total, 2) }}
-                                                        </span>
-                                                        @if ($prestamo->expired_at && $estadoReal !== 'Devuelto')
-                                                            <span
-                                                                class="badge {{ $estadoReal === 'Vencido' ? 'bg-danger' : 'bg-warning text-dark' }}">
-                                                                <i class="fa-solid fa-calendar-check me-1"></i>
-                                                                Vence: {{ $prestamo->expired_at->format('d/m/Y') }}
-                                                            </span>
-                                                        @endif
-                                                        @if ($estadoReal === 'Devuelto')
-                                                            <span class="badge bg-secondary">
-                                                                <i class="fa-solid fa-rotate-left me-1"></i>
-                                                                Dev: {{ $prestamo->updated_at->format('d/m/Y') }}
-                                                            </span>
-                                                        @endif
-                                                        <span
-                                                            class="badge {{ $estadoReal === 'Devuelto' ? 'bg-success' : ($estadoReal === 'Vencido' ? 'bg-danger' : ($estadoReal === 'Prestado' ? 'bg-info' : 'bg-secondary')) }}">
-                                                            {{ $estadoReal }}
-                                                        </span>
-                                                    </div>
-
-                                                    <!-- Footer: [usuario][fecha prestamo][cliente] -->
-                                                    <div
-                                                        class="d-flex justify-content-between align-items-center text-muted flex-wrap gap-1">
-                                                        <small>
-                                                            <i
-                                                                class="fa-solid fa-user-tie me-1"></i>{{ $prestamo->user->name ?? 'Usuario' }}
-                                                        </small>
-                                                        <small title="Fecha de préstamo">
-                                                            <i
-                                                                class="fa-solid fa-calendar me-1"></i>{{ $prestamo->created_at->format('d/m/Y H:i') }}
-                                                        </small>
-                                                        <small>
-                                                            <i
-                                                                class="fa-solid fa-user me-1"></i>{{ $prestamo->cliente->nombre ?? 'Sin cliente' }}
-                                                        </small>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-handshake fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron préstamos</p>
-                                    </div>
-                                </div>
-                            @endforelse
+                        <div class="card-footer py-1 px-3 d-flex justify-content-between align-items-center flex-wrap gap-1" style="font-size: 0.74rem;">
+                            <span class="text-truncate" style="max-width: 34%;">
+                                <i class="fa-solid fa-user-tie me-1 opacity-75"></i>{{ $prestamo->user->name ?? 'Usuario' }}
+                            </span>
+                            <span>
+                                <i class="fa-regular fa-clock me-1 opacity-75"></i>{{ $prestamo->created_at->format('d/m/Y H:i') }}
+                            </span>
+                            <span class="text-truncate fw-semibold" style="max-width: 36%;">
+                                <i class="fa-solid fa-user me-1 opacity-75"></i>{{ $prestamo->cliente->nombre ?? 'Sin cliente' }}
+                            </span>
                         </div>
                     </div>
                 </div>
-            </div>
+            @empty
+                <div class="col-12">
+                    <div class="card text-center py-5">
+                        <div class="card-body">
+                            <i class="fa-solid fa-handshake fa-3x mb-3 text-muted opacity-50"></i>
+                            <p class="h6 text-muted mb-2">No se encontraron préstamos</p>
+                            <button type="button" class="btn btn-sm btn-primary" wire:click="crearPrestamo">
+                                <i class="fa-solid fa-plus me-1"></i>Crear nuevo préstamo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endforelse
         </div>
+
+        @include('partials.mobile-load-more', ['results' => $prestamos, 'label' => 'préstamos'])
     </div>
 
     @include('partials.paginate-bar', ['results' => $prestamos, 'storageKey' => 'prestamos'])

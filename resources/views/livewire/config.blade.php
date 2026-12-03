@@ -263,452 +263,370 @@
                                 </div>
                             @endif
 
-                            <!-- Tab Impresión -->
+                            <!-- Tab Impresión — DS Printer UniversalJob v3 (estándar FADI) -->
                             @if ($activeTab === 'impresion')
-                                <div class="tab-pane fade show active" x-data="{
-                                    printando: false,
-                                    async enviarAgente(agentUrl, job, successMsg) {
-                                        this.printando = true;
-                                        try {
-                                            const res = await fetch(agentUrl.replace(/\/$/, '') + '/api/print/universal', {
-                                                method: 'POST',
-                                                headers: { 'Content-Type': 'application/json' },
-                                                body: JSON.stringify(job),
-                                                signal: AbortSignal.timeout(8000),
-                                            });
-                                            if (res.ok) {
-                                                Swal.fire({ icon: 'success', title: successMsg || 'Impresión enviada', timer: 2000, showConfirmButton: false });
-                                            } else {
-                                                const txt = await res.text().catch(() => 'Respuesta no válida');
-                                                Swal.fire({ icon: 'error', title: 'Error del agente', text: txt });
-                                            }
-                                        } catch (err) {
-                                            Swal.fire({ icon: 'error', title: 'Agente no disponible', text: 'Verifica que el Print Agent esté corriendo en ' + agentUrl });
-                                        } finally {
-                                            this.printando = false;
-                                        }
+                                @php
+                                    $ua = request()->header('User-Agent', '');
+                                    $dlAndroid = (bool) preg_match('/android/i', $ua);
+                                    $dlIOS = !$dlAndroid && (bool) preg_match('/iphone|ipad|ipod/i', $ua);
+                                    $dlWindows = !$dlAndroid && !$dlIOS && (bool) preg_match('/windows/i', $ua);
+                                    $urlWin = config('print_agent.download_windows', 'https://dieguitosoft.com/windows/ds-printer');
+                                    $urlApk = config('print_agent.download_android', 'https://dieguitosoft.com/dsprinter');
+
+                                    $dsModules = [];
+                                    if (ventasHabilitados()) {
+                                        $dsModules['ventas'] = [
+                                            'label'          => 'Ventas (POS)',
+                                            'icon'           => 'fa-solid fa-cart-shopping',
+                                            'color'          => '#10b981',
+                                            'printer_prop'   => 'impresora_ventas',
+                                            'paper_prop'     => 'papel_tamano_ventas',
+                                            'auto_prop'      => 'impresion_auto_venta',
+                                            'logo_prop'      => 'logo_ventas',
+                                            'qr_prop'        => 'qr_ventas',
+                                            'qr_url_prop'    => 'qr_url_ventas',
+                                            'footer_prop'    => 'footer_ventas',
+                                            'test_method'    => 'imprimirUltimaVenta',
+                                            'auto_label'     => 'al finalizar venta',
+                                            'qr_label'       => 'URL / Enlace del QR',
+                                            'qr_placeholder' => 'Vacío = ticket digital oficial ({id}, {folio}, {total})',
+                                            'qr_hint'        => 'Ticket digital. Variables: {id}, {folio}, {total}, {ticket_url}.',
+                                        ];
                                     }
-                                }"
-                                    @enviar-a-agente.window="enviarAgente($event.detail.agentUrl, $event.detail.job, $event.detail.successMsg)">
+                                    if (comprasHabilitados()) {
+                                        $dsModules['compras'] = [
+                                            'label'          => 'Compras',
+                                            'icon'           => 'fa-solid fa-basket-shopping',
+                                            'color'          => '#6366f1',
+                                            'printer_prop'   => 'impresora_compras',
+                                            'paper_prop'     => 'papel_tamano_compras',
+                                            'auto_prop'      => 'impresion_auto_compra',
+                                            'logo_prop'      => 'logo_compras',
+                                            'qr_prop'        => 'qr_compras',
+                                            'qr_url_prop'    => 'qr_url_compras',
+                                            'footer_prop'    => 'footer_compras',
+                                            'test_method'    => 'imprimirUltimaCompra',
+                                            'auto_label'     => 'al finalizar compra',
+                                            'qr_label'       => 'URL / Enlace del QR',
+                                            'qr_placeholder' => 'https://... (comprobante o portal de compras)',
+                                            'qr_hint'        => 'Enlace web, comprobante o contacto de proveedores.',
+                                        ];
+                                    }
+                                    if (prestamosHabilitados()) {
+                                        $dsModules['prestamos'] = [
+                                            'label'          => 'Préstamos',
+                                            'icon'           => 'fa-solid fa-hand-holding-dollar',
+                                            'color'          => '#f59e0b',
+                                            'printer_prop'   => 'impresora_prestamos',
+                                            'paper_prop'     => 'papel_tamano_prestamos',
+                                            'auto_prop'      => 'impresion_auto_prestamo',
+                                            'logo_prop'      => 'logo_prestamos',
+                                            'qr_prop'        => 'qr_prestamos',
+                                            'qr_url_prop'    => 'qr_url_prestamos',
+                                            'footer_prop'    => 'footer_prestamos',
+                                            'test_method'    => 'imprimirUltimoPrestamo',
+                                            'auto_label'     => 'al finalizar préstamo',
+                                            'qr_label'       => 'QR de Ubicación (Google Maps)',
+                                            'qr_placeholder' => 'https://maps.app.goo.gl/... (o vacío = lat/lng de la tienda)',
+                                            'qr_hint'        => 'Enlace a Google Maps para devoluciones. Si queda vacío usa la ubicación configurada en General.',
+                                        ];
+                                    }
+                                    if (comprasHabilitados()) {
+                                        $dsModules['inventarios'] = [
+                                            'label'          => 'Inventarios',
+                                            'icon'           => 'fa-solid fa-boxes-stacked',
+                                            'color'          => '#06b6d4',
+                                            'printer_prop'   => 'impresora_inventario',
+                                            'paper_prop'     => 'papel_tamano_inventario',
+                                            'auto_prop'      => 'impresion_auto_inventario',
+                                            'logo_prop'      => 'logo_inventario',
+                                            'qr_prop'        => 'qr_inventario',
+                                            'qr_url_prop'    => 'qr_url_inventario',
+                                            'footer_prop'    => 'footer_inventario',
+                                            'test_method'    => 'imprimirUltimoInventario',
+                                            'auto_label'     => 'al finalizar inventario',
+                                            'qr_label'       => 'URL / Enlace del QR',
+                                            'qr_placeholder' => 'https://... (enlace a reporte de inventario)',
+                                            'qr_hint'        => 'Enlace al reporte digital o portal de inventario.',
+                                        ];
+                                    }
+                                @endphp
 
-                                    <div class="row g-4 align-items-start">
-
-                                        {{-- ══ Columna izquierda ══ --}}
-                                        <div class="col-12 col-xl-4" x-data="{ mostrar: false }">
-
-                                            {{-- Card unificada: Print Agent + Clave de Seguridad --}}
-                                            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
-
-                                                {{-- Header --}}
-                                                <div class="card-header d-flex align-items-center gap-2 py-3 px-4"
-                                                    style="background:linear-gradient(135deg,#0d6efd,#0a58ca);">
-                                                    <i class="fa-solid fa-server text-white fs-5"></i>
-                                                    <div>
-                                                        <h6 class="mb-0 text-white fw-bold">Print Agent</h6>
-                                                        <small class="text-white-50">Servicio local de
-                                                            impresión</small>
-                                                    </div>
+                                <div class="tab-pane fade show active">
+                                    {{-- Banner superior compacto DS Printer UniversalJob v3 --}}
+                                    <div class="card border shadow-sm mb-3">
+                                        <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                                <div class="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                                                     style="width: 38px; height: 38px; background: var(--ms-primary-soft); color: var(--ms-primary);">
+                                                    <i class="fa-solid fa-print fs-5"></i>
                                                 </div>
-
-                                                {{-- Sección: URL + Descargar --}}
-                                                @php
-                                                    $ua = request()->header('User-Agent', '');
-                                                    $dlAndroid = (bool) preg_match('/android/i', $ua);
-                                                    $dlIOS =
-                                                        !$dlAndroid && (bool) preg_match('/iphone|ipad|ipod/i', $ua);
-                                                    $dlWindows =
-                                                        !$dlAndroid && !$dlIOS && (bool) preg_match('/windows/i', $ua);
-                                                    $dlOther = !$dlAndroid && !$dlIOS && !$dlWindows;
-                                                    $urlWin = asset('software/agente_windows.zip');
-                                                    $urlApk = asset('software/DSPrinter-release-signed.apk');
-                                                @endphp
-                                                <div class="px-4 pt-3 pb-2 d-flex flex-column gap-2">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <i class="fa-solid fa-circle-dot text-success"
-                                                            style="font-size:.7rem;"></i>
-                                                        <span
-                                                            class="text-muted small font-monospace">{{ $printAgentUrl }}</span>
+                                                <div class="min-w-0">
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                        <span class="fw-bold" style="font-size: 0.94rem;">DS Printer</span>
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
+                                                            Protocolo print:// · UniversalJob v3
+                                                        </span>
                                                     </div>
-
-                                                    @if ($dlWindows)
-                                                        <a href="{{ $urlWin }}"
-                                                            class="btn btn-success btn-sm d-flex align-items-center justify-content-center gap-2">
-                                                            <i class="fa-brands fa-windows"></i>
-                                                            <span>Descargar para Windows (.zip)</span>
-                                                        </a>
-                                                    @elseif($dlAndroid)
-                                                        <a href="{{ $urlApk }}"
-                                                            class="btn btn-success btn-sm d-flex align-items-center justify-content-center gap-2">
-                                                            <i class="fa-brands fa-android"></i>
-                                                            <span>Descargar para Android (.apk)</span>
-                                                        </a>
-                                                    @elseif($dlIOS)
-                                                        <div
-                                                            class="alert alert-warning py-2 px-3 mb-0 small d-flex align-items-center gap-2">
-                                                            <i class="fa-brands fa-apple"></i>
-                                                            <span>iOS no es compatible con el Print Agent.</span>
-                                                        </div>
-                                                    @else
-                                                        <div class="d-flex flex-column gap-1">
-                                                            <a href="{{ $urlWin }}"
-                                                                class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center gap-2">
-                                                                <i class="fa-brands fa-windows"></i>
-                                                                <span>Windows (.zip)</span>
-                                                            </a>
-                                                            <a href="{{ $urlApk }}"
-                                                                class="btn btn-outline-success btn-sm d-flex align-items-center justify-content-center gap-2">
-                                                                <i class="fa-brands fa-android"></i>
-                                                                <span>Android (.apk)</span>
-                                                            </a>
-                                                        </div>
-                                                    @endif
+                                                    <small class="text-muted d-block" style="font-size: 0.75rem;">
+                                                        Impresión térmica directa sin agente HTTP ni claves AES. Corte, cajón y logo se gestionan desde el perfil en DS Printer.
+                                                    </small>
                                                 </div>
+                                            </div>
 
-                                                {{-- Divider: Clave de Seguridad --}}
-                                                <div class="px-4 pt-3 pb-1 border-top mt-1">
-                                                    <p class="text-uppercase fw-bold mb-2 d-flex align-items-center gap-2"
-                                                        style="font-size:.65rem;letter-spacing:.1em;color:#495057;">
-                                                        <i class="fa-solid fa-shield-halved text-secondary"></i>
-                                                        Clave de Seguridad
-                                                    </p>
-                                                    <div class="input-group input-group-sm mb-2">
-                                                        <input :type="mostrar ? 'text' : 'password'"
-                                                            class="form-control font-monospace"
-                                                            wire:model.blur="print_agent_secret_key"
-                                                            wire:change="guardarImpresion"
-                                                            placeholder="Clave AES-256 hex (64 chars)" maxlength="64">
-                                                        <button class="btn btn-outline-secondary" type="button"
-                                                            @click="mostrar = !mostrar" title="Mostrar / ocultar">
-                                                            <i
-                                                                :class="mostrar ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
-                                                        </button>
-                                                        <button class="btn btn-outline-secondary" type="button"
-                                                            @click="navigator.clipboard.writeText($wire.print_agent_secret_key)"
-                                                            title="Copiar al portapapeles">
-                                                            <i class="fa-solid fa-copy"></i>
-                                                        </button>
-                                                    </div>
-                                                    @error('print_agent_secret_key')
-                                                        <p class="text-danger small mb-2">{{ $message }}</p>
-                                                    @enderror
-                                                    <button
-                                                        class="btn btn-warning btn-sm w-100 d-flex align-items-center justify-content-center gap-2 mb-3"
-                                                        wire:click="regenerarPrintKey"
-                                                        wire:confirm="¿Regenerar la clave? Deberás actualizarla también en el Print Agent."
+                                            <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
+                                                        wire:click="impresionPrueba('ventas')"
                                                         wire:loading.attr="disabled">
-                                                        <i class="fa-solid fa-rotate"></i>
-                                                        <span>Regenerar clave</span>
-                                                    </button>
-                                                </div>
+                                                    <i class="fa-solid fa-vial"></i>
+                                                    <span>Imprimir Prueba</span>
+                                                </button>
 
-                                                {{-- Footer: Pruebas de impresión --}}
-                                                <div class="card-footer bg-light border-top px-4 py-3">
-                                                    <p class="text-uppercase text-muted fw-bold mb-2"
-                                                        style="font-size:.65rem;letter-spacing:.1em;">Pruebas de
-                                                        impresión</p>
-                                                    <div class="d-grid gap-2">
+                                                @if ($dlWindows)
+                                                    <a href="{{ $urlWin }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                                                        <i class="fa-brands fa-windows"></i>
+                                                        <span>DS Printer Windows</span>
+                                                    </a>
+                                                @elseif ($dlAndroid)
+                                                    <a href="{{ $urlApk }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1">
+                                                        <i class="fa-brands fa-android"></i>
+                                                        <span>DS Printer Android</span>
+                                                    </a>
+                                                @elseif ($dlIOS)
+                                                    <span class="badge bg-warning text-dark">
+                                                        <i class="fa-brands fa-apple me-1"></i>iOS no compatible con DS Printer
+                                                    </span>
+                                                @else
+                                                    <a href="{{ $urlWin }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+                                                        <i class="fa-brands fa-windows"></i>
+                                                        <span>Windows</span>
+                                                    </a>
+                                                    <a href="{{ $urlApk }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1">
+                                                        <i class="fa-brands fa-android"></i>
+                                                        <span>Android</span>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Tarjetas independientes por módulo (estilo FADI) --}}
+                                    <div class="row g-3 mb-3">
+                                        @foreach ($dsModules as $modKey => $modCfg)
+                                            <div class="col-12 col-md-6 col-xl-3" wire:key="ds-mod-{{ $modKey }}">
+                                                <div class="card border shadow-sm h-100 mb-0" style="border-top: 3px solid {{ $modCfg['color'] }} !important;">
+                                                    <div class="card-header py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                                                        <div class="d-flex align-items-center gap-2 min-w-0">
+                                                            <i class="{{ $modCfg['icon'] }}" style="color: {{ $modCfg['color'] }}; font-size: 1rem;"></i>
+                                                            <span class="fw-bold small text-truncate">{{ $modCfg['label'] }}</span>
+                                                        </div>
                                                         <button type="button"
-                                                            class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center gap-2"
-                                                            wire:click="impresionPruebaLegacy"
-                                                            wire:loading.attr="disabled" :disabled="printando">
-                                                            <span x-show="printando"
-                                                                class="spinner-border spinner-border-sm"
-                                                                role="status"></span>
-                                                            <i class="fa-solid fa-print" x-show="!printando"></i>
-                                                            <span>Imprimir Prueba</span>
+                                                                class="btn btn-sm ms-modal-neutral-btn py-0 px-2"
+                                                                style="font-size: 0.72rem;"
+                                                                wire:click="{{ $modCfg['test_method'] }}"
+                                                                wire:loading.attr="disabled"
+                                                                title="Probar impresión de {{ $modCfg['label'] }}">
+                                                            <i class="fa-solid fa-print me-1"></i>Probar
+                                                            <span wire:loading wire:target="{{ $modCfg['test_method'] }}">
+                                                                <i class="fa-solid fa-spinner fa-spin ms-1"></i>
+                                                            </span>
                                                         </button>
-                                                        <button type="button"
-                                                            class="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center gap-2"
-                                                            wire:click="imprimirUltimaVenta"
-                                                            wire:loading.attr="disabled" :disabled="printando">
-                                                            <i class="fa-solid fa-cart-shopping"></i>
-                                                            <span>Última Venta</span>
-                                                        </button>
-                                                        @if (prestamosHabilitados())
-                                                            <button type="button"
-                                                                class="btn btn-outline-warning btn-sm d-flex align-items-center justify-content-center gap-2"
-                                                                wire:click="imprimirUltimoPrestamo"
-                                                                wire:loading.attr="disabled" :disabled="printando">
-                                                                <i class="fa-solid fa-hand-holding-dollar"></i>
-                                                                <span>Último Préstamo</span>
-                                                            </button>
+                                                    </div>
+
+                                                    <div class="card-body p-3 d-flex flex-column gap-2">
+                                                        {{-- Auto-imprimir --}}
+                                                        <div class="d-flex align-items-center justify-content-between px-2 py-2 rounded-3"
+                                                             style="background: var(--ms-surface-elevated); border: 1px solid var(--ms-card-border);"
+                                                             title="Imprimir automáticamente {{ $modCfg['auto_label'] }}">
+                                                            <span class="small fw-semibold" style="font-size: 0.78rem;">Auto-imprimir</span>
+                                                            <div class="form-check form-switch mb-0">
+                                                                <input class="form-check-input"
+                                                                       type="checkbox"
+                                                                       role="switch"
+                                                                       id="ds_auto_{{ $modKey }}"
+                                                                       wire:model="{{ $modCfg['auto_prop'] }}"
+                                                                       wire:change="guardarImpresion">
+                                                            </div>
+                                                        </div>
+
+                                                        {{-- Perfil / Impresora DS Printer --}}
+                                                        <div>
+                                                            <label class="form-label small fw-semibold mb-1" for="ds_printer_{{ $modKey }}" style="font-size: 0.76rem;">
+                                                                <i class="fa-solid fa-print text-muted me-1"></i>Perfil / Impresora DS Printer
+                                                            </label>
+                                                            <input type="text"
+                                                                   id="ds_printer_{{ $modKey }}"
+                                                                   class="form-control form-control-sm"
+                                                                   wire:model.blur="{{ $modCfg['printer_prop'] }}"
+                                                                   wire:change="guardarImpresion"
+                                                                   placeholder="(usa perfil predeterminado)">
+                                                        </div>
+
+                                                        {{-- Tamaño de papel --}}
+                                                        <div>
+                                                            <label class="form-label small fw-semibold mb-1" for="ds_paper_{{ $modKey }}" style="font-size: 0.76rem;">
+                                                                <i class="fa-solid fa-scroll text-muted me-1"></i>Tamaño Papel
+                                                            </label>
+                                                            <select id="ds_paper_{{ $modKey }}"
+                                                                    class="form-select form-select-sm"
+                                                                    wire:model="{{ $modCfg['paper_prop'] }}"
+                                                                    wire:change="guardarImpresion">
+                                                                <option value="80mm">80mm (48 col)</option>
+                                                                <option value="58mm">58mm (32 col)</option>
+                                                            </select>
+                                                        </div>
+
+                                                        {{-- Switches: Logo, QR, Pie --}}
+                                                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 mt-1 border-top"
+                                                             style="border-color: var(--ms-divider) !important; font-size: 0.76rem;">
+                                                            <label class="form-check form-switch d-inline-flex align-items-center gap-1 mb-0"
+                                                                   style="cursor: pointer;" title="Imprimir el logo configurado en DS Printer">
+                                                                <input class="form-check-input mt-0"
+                                                                       type="checkbox"
+                                                                       role="switch"
+                                                                       wire:model="{{ $modCfg['logo_prop'] }}"
+                                                                       wire:change="guardarImpresion">
+                                                                <span class="text-muted"><i class="fa-solid fa-image me-1"></i>Logo</span>
+                                                            </label>
+
+                                                            <label class="form-check form-switch d-inline-flex align-items-center gap-1 mb-0"
+                                                                   style="cursor: pointer;" title="Habilitar código QR nativo en DS Printer">
+                                                                <input class="form-check-input mt-0"
+                                                                       type="checkbox"
+                                                                       role="switch"
+                                                                       wire:model.live="{{ $modCfg['qr_prop'] }}"
+                                                                       wire:change="guardarImpresion">
+                                                                <span class="text-muted"><i class="fa-solid fa-qrcode text-primary me-1"></i>QR</span>
+                                                            </label>
+
+                                                            <label class="form-check form-switch d-inline-flex align-items-center gap-1 mb-0"
+                                                                   style="cursor: pointer;" title="Imprimir pie de ticket con mensaje y propietario">
+                                                                <input class="form-check-input mt-0"
+                                                                       type="checkbox"
+                                                                       role="switch"
+                                                                       wire:model="{{ $modCfg['footer_prop'] }}"
+                                                                       wire:change="guardarImpresion">
+                                                                <span class="text-muted"><i class="fa-solid fa-receipt text-warning me-1"></i>Pie</span>
+                                                            </label>
+                                                        </div>
+
+                                                        {{-- URL del QR (solo cuando QR está activo) --}}
+                                                        @if ($this->{$modCfg['qr_prop']})
+                                                            <div class="pt-2 mt-1" style="border-top: 1px dashed var(--ms-card-border);">
+                                                                <label class="form-label small fw-semibold mb-1 d-flex align-items-center justify-content-between"
+                                                                       for="ds_qr_url_{{ $modKey }}" style="font-size: 0.74rem;">
+                                                                    <span>
+                                                                        <i class="{{ $modKey === 'prestamos' ? 'fa-solid fa-location-dot text-danger' : 'fa-solid fa-link text-primary' }} me-1"></i>
+                                                                        {{ $modCfg['qr_label'] }}
+                                                                    </span>
+                                                                    @if ($modKey === 'prestamos')
+                                                                        <span class="badge bg-warning text-dark" style="font-size: 0.62rem;">Maps</span>
+                                                                    @endif
+                                                                </label>
+                                                                <input type="text"
+                                                                       id="ds_qr_url_{{ $modKey }}"
+                                                                       class="form-control form-control-sm"
+                                                                       wire:model.blur="{{ $modCfg['qr_url_prop'] }}"
+                                                                       wire:change="guardarImpresion"
+                                                                       placeholder="{{ $modCfg['qr_placeholder'] }}">
+                                                                <small class="text-muted d-block mt-1" style="font-size: 0.68rem;">
+                                                                    {{ $modCfg['qr_hint'] }}
+                                                                </small>
+                                                            </div>
                                                         @endif
                                                     </div>
                                                 </div>
-
                                             </div>
-                                        </div>
-
-                                        {{-- ══ Columna derecha ══ --}}
-                                        <div class="col-12 col-xl-8">
-                                            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
-                                                <div class="card-header d-flex align-items-center gap-2 py-3 px-4"
-                                                    style="background:linear-gradient(135deg,#0dcaf0,#0aa2c0);">
-                                                    <i class="fa-solid fa-sliders text-white fs-5"></i>
-                                                    <div>
-                                                        <h6 class="mb-0 text-white fw-bold">Configuración del Ticket
-                                                        </h6>
-                                                        <small class="text-white-50">Impresora, papel y
-                                                            opciones</small>
-                                                    </div>
-                                                </div>
-                                                <div class="card-body px-4 py-4">
-
-                                                    {{-- Sección: impresora por defecto --}}
-                                                    <p class="text-uppercase text-muted fw-bold mb-3"
-                                                        style="font-size:.65rem;letter-spacing:.1em;border-bottom:2px solid #dee2e6;padding-bottom:.4rem;">
-                                                        Valores por defecto (si el módulo no tiene impresora asignada)
-                                                    </p>
-                                                    <div class="row g-3 mb-4">
-                                                        <div class="col-md-7">
-                                                            <label class="form-label fw-semibold mb-1">
-                                                                <i class="fa-solid fa-tag text-secondary me-1"></i>
-                                                                Impresora por defecto
-                                                            </label>
-                                                            <input type="text" class="form-control"
-                                                                wire:model.blur="impresora_nombre"
-                                                                wire:change="guardarImpresion"
-                                                                placeholder="Nombre exacto de la impresora">
-                                                            @error('impresora_nombre')
-                                                                <div class="text-danger small mt-1">{{ $message }}
-                                                                </div>
-                                                            @enderror
-                                                        </div>
-                                                        <div class="col-md-5">
-                                                            <label class="form-label fw-semibold mb-1">
-                                                                <i class="fa-solid fa-scroll text-secondary me-1"></i>
-                                                                Tamaño de papel por defecto
-                                                            </label>
-                                                            <select class="form-select" wire:model="papel_tamano"
-                                                                wire:change="guardarImpresion">
-                                                                <option value="58mm">58 mm — 32 columnas</option>
-                                                                <option value="80mm">80 mm — 48 columnas</option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
-
-                                                    {{-- Sección: opciones del ticket --}}
-                                                    <p class="text-uppercase text-muted fw-bold mb-3"
-                                                        style="font-size:.65rem;letter-spacing:.1em;border-bottom:2px solid #dee2e6;padding-bottom:.4rem;">
-                                                        Opciones del ticket
-                                                    </p>
-                                                    <div class="row g-3 mb-4">
-                                                        @foreach ([['field' => 'mostrar_logo', 'label' => 'Logo', 'desc' => 'Imprimir el logo de la empresa', 'icon' => 'fa-image', 'color' => 'text-primary'], ['field' => 'corte_automatico', 'label' => 'Corte automático', 'desc' => 'Cortar el papel al finalizar', 'icon' => 'fa-scissors', 'color' => 'text-danger'], ['field' => 'abrir_cajon', 'label' => 'Abrir cajón', 'desc' => 'Pulso eléctrico al imprimir venta', 'icon' => 'fa-cash-register', 'color' => 'text-success']] as $opt)
-                                                            <div class="col-12 col-sm-4">
-                                                                <div
-                                                                    class="border rounded-3 p-3 h-100 d-flex align-items-center justify-content-between gap-3 bg-light bg-opacity-50">
-                                                                    <div class="d-flex align-items-center gap-3">
-                                                                        <div class="rounded-circle bg-white shadow-sm d-flex align-items-center justify-content-center"
-                                                                            style="width:2.4rem;height:2.4rem;min-width:2.4rem;">
-                                                                            <i
-                                                                                class="fa-solid {{ $opt['icon'] }} {{ $opt['color'] }}"></i>
-                                                                        </div>
-                                                                        <div>
-                                                                            <p class="mb-0 fw-semibold text-dark"
-                                                                                style="font-size:.9rem;">
-                                                                                {{ $opt['label'] }}</p>
-                                                                            <small
-                                                                                class="text-muted">{{ $opt['desc'] }}</small>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div
-                                                                        class="form-check form-switch mb-0 flex-shrink-0">
-                                                                        <input class="form-check-input"
-                                                                            type="checkbox" role="switch"
-                                                                            wire:model="{{ $opt['field'] }}"
-                                                                            wire:change="guardarImpresion"
-                                                                            style="width:2.8rem;height:1.4rem;">
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-
-                                                    {{-- Sección: configuración por módulo --}}
-                                                    <p class="text-uppercase text-muted fw-bold mb-3"
-                                                        style="font-size:.65rem;letter-spacing:.1em;border-bottom:2px solid #dee2e6;padding-bottom:.4rem;">
-                                                        Configuración por módulo
-                                                    </p>
-                                                    <div class="table-responsive">
-                                                        <table class="table table-sm align-middle mb-0">
-                                                            <thead class="table-light">
-                                                                <tr>
-                                                                    <th style="width:130px;">Módulo</th>
-                                                                    <th>Impresora</th>
-                                                                    <th style="width:160px;">Papel</th>
-                                                                    <th class="text-center" style="width:110px;">
-                                                                        Autoprint</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {{-- Ventas --}}
-                                                                @if (ventasHabilitados())
-                                                                    <tr>
-                                                                        <td>
-                                                                            <span
-                                                                                class="d-flex align-items-center gap-2">
-                                                                                <i
-                                                                                    class="fa-solid fa-cart-shopping text-danger"></i>
-                                                                                <span class="fw-semibold">Ventas</span>
-                                                                            </span>
-                                                                        </td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control form-control-sm"
-                                                                                wire:model.blur="impresora_ventas"
-                                                                                wire:change="guardarImpresion"
-                                                                                placeholder="(usa por defecto)">
-                                                                        </td>
-                                                                        <td>
-                                                                            <select class="form-select form-select-sm"
-                                                                                wire:model="papel_tamano_ventas"
-                                                                                wire:change="guardarImpresion">
-                                                                                <option value="58mm">58 mm</option>
-                                                                                <option value="80mm">80 mm</option>
-                                                                            </select>
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            <div
-                                                                                class="form-check form-switch d-inline-block mb-0">
-                                                                                <input class="form-check-input"
-                                                                                    type="checkbox" role="switch"
-                                                                                    wire:model="impresion_auto_venta"
-                                                                                    wire:change="guardarImpresion"
-                                                                                    style="width:2.5rem;height:1.3rem;">
-                                                                            </div>
-                                                                        </td>
-                                                                    </tr>
-                                                                @endif
-
-                                                                {{-- Préstamos --}}
-                                                                @if (prestamosHabilitados())
-                                                                    <tr>
-                                                                        <td>
-                                                                            <span
-                                                                                class="d-flex align-items-center gap-2">
-                                                                                <i
-                                                                                    class="fa-solid fa-hand-holding-dollar text-warning"></i>
-                                                                                <span
-                                                                                    class="fw-semibold">Préstamos</span>
-                                                                            </span>
-                                                                        </td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control form-control-sm"
-                                                                                wire:model.blur="impresora_prestamos"
-                                                                                wire:change="guardarImpresion"
-                                                                                placeholder="(usa por defecto)">
-                                                                        </td>
-                                                                        <td>
-                                                                            <select class="form-select form-select-sm"
-                                                                                wire:model="papel_tamano_prestamos"
-                                                                                wire:change="guardarImpresion">
-                                                                                <option value="58mm">58 mm</option>
-                                                                                <option value="80mm">80 mm</option>
-                                                                            </select>
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            <div
-                                                                                class="form-check form-switch d-inline-block mb-0">
-                                                                                <input class="form-check-input"
-                                                                                    type="checkbox" role="switch"
-                                                                                    wire:model="impresion_auto_prestamo"
-                                                                                    wire:change="guardarImpresion"
-                                                                                    style="width:2.5rem;height:1.3rem;">
-                                                                            </div>
-                                                                        </td>
-                                                                    </tr>
-                                                                @endif
-
-                                                                {{-- Inventario --}}
-                                                                @if (comprasHabilitados())
-                                                                    <tr>
-                                                                        <td>
-                                                                            <span
-                                                                                class="d-flex align-items-center gap-2">
-                                                                                <i
-                                                                                    class="fa-solid fa-boxes-stacked text-info"></i>
-                                                                                <span
-                                                                                    class="fw-semibold">Inventario</span>
-                                                                            </span>
-                                                                        </td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control form-control-sm"
-                                                                                wire:model.blur="impresora_inventario"
-                                                                                wire:change="guardarImpresion"
-                                                                                placeholder="(usa por defecto)">
-                                                                        </td>
-                                                                        <td>
-                                                                            <select class="form-select form-select-sm"
-                                                                                wire:model="papel_tamano_inventario"
-                                                                                wire:change="guardarImpresion">
-                                                                                <option value="58mm">58 mm</option>
-                                                                                <option value="80mm">80 mm</option>
-                                                                            </select>
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            <div
-                                                                                class="form-check form-switch d-inline-block mb-0">
-                                                                                <input class="form-check-input"
-                                                                                    type="checkbox" role="switch"
-                                                                                    wire:model="impresion_auto_inventario"
-                                                                                    wire:change="guardarImpresion"
-                                                                                    style="width:2.5rem;height:1.3rem;">
-                                                                            </div>
-                                                                        </td>
-                                                                    </tr>
-                                                                @endif
-
-                                                                {{-- Compras --}}
-                                                                @if (comprasHabilitados())
-                                                                    <tr>
-                                                                        <td>
-                                                                            <span
-                                                                                class="d-flex align-items-center gap-2">
-                                                                                <i
-                                                                                    class="fa-solid fa-truck-ramp-box text-secondary"></i>
-                                                                                <span
-                                                                                    class="fw-semibold">Compras</span>
-                                                                            </span>
-                                                                        </td>
-                                                                        <td>
-                                                                            <input type="text"
-                                                                                class="form-control form-control-sm"
-                                                                                wire:model.blur="impresora_compras"
-                                                                                wire:change="guardarImpresion"
-                                                                                placeholder="(usa por defecto)">
-                                                                        </td>
-                                                                        <td>
-                                                                            <select class="form-select form-select-sm"
-                                                                                wire:model="papel_tamano_compras"
-                                                                                wire:change="guardarImpresion">
-                                                                                <option value="58mm">58 mm</option>
-                                                                                <option value="80mm">80 mm</option>
-                                                                            </select>
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            <div
-                                                                                class="form-check form-switch d-inline-block mb-0">
-                                                                                <input class="form-check-input"
-                                                                                    type="checkbox" role="switch"
-                                                                                    wire:model="impresion_auto_compra"
-                                                                                    wire:change="guardarImpresion"
-                                                                                    style="width:2.5rem;height:1.3rem;">
-                                                                            </div>
-                                                                        </td>
-                                                                    </tr>
-                                                                @endif
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
+                                        @endforeach
                                     </div>
 
+                                    {{-- Fila inferior: Perfil Global & Personalización del Pie de Ticket --}}
+                                    <div class="card border shadow-sm">
+                                        <div class="card-header py-2 px-3 d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-receipt text-warning"></i>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold" style="font-size: 0.92rem;">Perfil Global DS Printer &amp; Pie de Ticket</h6>
+                                                <small class="text-muted" style="font-size: 0.74rem;">
+                                                    Valores predeterminados y datos centrados que aparecen al final de cada comprobante térmico.
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <div class="row g-3">
+                                                <div class="col-12 col-md-4">
+                                                    <label class="form-label small fw-semibold mb-1">
+                                                        <i class="fa-solid fa-sliders text-muted me-1"></i>Perfil Predeterminado DS Printer
+                                                    </label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm"
+                                                           wire:model.blur="impresora_nombre"
+                                                           wire:change="guardarImpresion"
+                                                           placeholder="Ej: MiSocio, POS-80">
+                                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                                        Se usa si un módulo no define su propio perfil.
+                                                    </small>
+                                                </div>
+
+                                                <div class="col-12 col-md-4">
+                                                    <label class="form-label small fw-semibold mb-1">
+                                                        <i class="fa-solid fa-scroll text-muted me-1"></i>Papel por Defecto
+                                                    </label>
+                                                    <select class="form-select form-select-sm"
+                                                            wire:model="papel_tamano"
+                                                            wire:change="guardarImpresion">
+                                                        <option value="80mm">80 mm — 48 columnas</option>
+                                                        <option value="58mm">58 mm — 32 columnas</option>
+                                                    </select>
+                                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                                        Ancho base para tickets de prueba y respaldo.
+                                                    </small>
+                                                </div>
+
+                                                <div class="col-12 col-md-4">
+                                                    <label class="form-label small fw-semibold mb-1">
+                                                        <i class="fa-solid fa-comment-dots text-muted me-1"></i>Mensaje de Pie de Ticket
+                                                    </label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm"
+                                                           wire:model.blur="ticket_footer_texto"
+                                                           wire:change="guardarImpresion"
+                                                           placeholder="¡Gracias por su compra!">
+                                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                                        Opcional. Si queda vacío usa el mensaje del módulo.
+                                                    </small>
+                                                </div>
+
+                                                <div class="col-12 col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">
+                                                        <i class="fa-solid fa-user-tie text-muted me-1"></i>Gerente / Propietario
+                                                    </label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm"
+                                                           wire:model.blur="propietario_nombre"
+                                                           wire:change="guardarImpresion"
+                                                           placeholder="Nombre completo del propietario">
+                                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                                        Impreso centrado bajo <strong>GERENTE PROPIETARIO</strong> en el pie.
+                                                    </small>
+                                                </div>
+
+                                                <div class="col-12 col-md-6">
+                                                    <label class="form-label small fw-semibold mb-1">
+                                                        <i class="fa-solid fa-phone text-muted me-1"></i>Teléfono / Celular de Atención
+                                                    </label>
+                                                    <input type="text"
+                                                           class="form-control form-control-sm"
+                                                           wire:model.blur="propietario_celular"
+                                                           wire:change="guardarImpresion"
+                                                           placeholder="+591 7XXXXXXX">
+                                                    <small class="text-muted" style="font-size: 0.72rem;">
+                                                        Número de contacto impreso al pie del ticket.
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             @endif
 

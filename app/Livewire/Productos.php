@@ -8,6 +8,7 @@ use App\Models\Kardex;
 use App\Models\Medida;
 use App\Models\Producto;
 use App\Models\Tag;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ use Livewire\WithPagination;
 
 class Productos extends Component
 {
-    use WithPagination, SweetAlertTrait, RequiresTenant;
+    use WithPagination, HasPaginateState, SweetAlertTrait, RequiresTenant;
 
     public $search = '';
     public $perPage = 15;
@@ -116,7 +117,7 @@ class Productos extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginateProductos']) ? (int)$_COOKIE['paginateProductos'] : 15;
+        $this->loadPaginateState('productos', 15);
     }
 
     public function render()

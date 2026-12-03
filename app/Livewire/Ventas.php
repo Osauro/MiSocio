@@ -8,6 +8,7 @@ use App\Models\Movimiento;
 use App\Models\Kardex;
 use App\Models\TenantConfig;
 use App\Services\GreenApiService;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Livewire\Component;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 
 class Ventas extends Component
 {
-    use WithPagination, RequiresTenant, SweetAlertTrait;
+    use WithPagination, HasPaginateState, RequiresTenant, SweetAlertTrait;
 
     public $search = '';
     public $perPage = 12;
@@ -40,7 +41,7 @@ class Ventas extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginateVentas']) ? (int)$_COOKIE['paginateVentas'] : 12;
+        $this->loadPaginateState('ventas', 12);
         $this->fecha_inicio = now()->format('Y-m-d');
         $this->fecha_fin    = now()->format('Y-m-d');
     }
@@ -56,6 +57,7 @@ class Ventas extends Component
             $this->fecha_inicio = now()->format('Y-m-d');
             $this->fecha_fin    = now()->format('Y-m-d');
         }
+        $this->dispatch('sync-global-dates', desde: $this->fecha_inicio, hasta: $this->fecha_fin);
         $this->resetPage();
     }
 
@@ -581,15 +583,16 @@ class Ventas extends Component
         ])->where('tenant_id', currentTenantId())->findOrFail($ventaId);
 
         $config = TenantConfig::getOrCreateForTenant(currentTenantId());
-        /** @var \App\Services\EscposPrinterService $svc */
-        $svc = app(\App\Services\EscposPrinterService::class);
-        $job = $svc->buildVentaJob($venta, $config);
-        if ($job) {
-            $this->dispatch('enviar-a-agente',
-                agentUrl:   config('print_agent.base_url'),
-                job:        $job,
-                successMsg: 'Venta #' . $venta->numero_folio . ' enviada a imprimir'
+        $built  = app(\App\Services\DsPrinterService::class)->buildJobVenta($venta, $config);
+        if (!empty($built['ok']) && !empty($built['uri'])) {
+            $this->dispatch('print-agent',
+                uri:        $built['uri'],
+                printer:    $built['printer'] ?? '',
+                paper:      $built['paper'] ?? '80mm',
+                successMsg: 'Venta #' . $venta->numero_folio . ' enviada a DS Printer'
             );
+        } else {
+            $this->toast('error', $built['error'] ?? 'No se pudo generar la impresión para DS Printer');
         }
     }
 

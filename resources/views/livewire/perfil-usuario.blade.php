@@ -83,7 +83,8 @@
                         <i class="fa-solid fa-camera"></i>
                     </div>
                 </div>
-                <input type="file" x-ref="imagenInput" wire:model="imagen" accept="image/*" style="display: none;">
+                <input type="file" x-ref="imagenInput" accept="image/*" style="display: none;"
+                    @change="window.misocioSubirImagenLivewire ? window.misocioSubirImagenLivewire($event.target, $wire, 'imagen', { maxWidth: 600, maxHeight: 600 }) : $wire.upload('imagen', $event.target.files[0])">
                 @if (!$editando)
                     <h6 class="mt-3 mb-1 fw-bold">{{ Auth::user()->name }}</h6>
                     <div class="d-flex align-items-center justify-content-center gap-2">
@@ -163,6 +164,14 @@
                         <div class="info-item mb-3">
                             <label class="text-muted small mb-1">PIN</label>
                             <div class="fw-semibold">••••</div>
+                        </div>
+
+                        <div class="pt-3 mt-3 border-top">
+                            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between"
+                                onclick="window.misocioActivarNotificaciones && window.misocioActivarNotificaciones()">
+                                <span><i class="fa-solid fa-bell me-2 text-warning"></i><span data-ms-notif-status>Activar alertas pendientes</span></span>
+                                <span class="badge rounded-pill bg-secondary" data-ms-notif-badge>!</span>
+                            </button>
                         </div>
                     </div>
                 @endif

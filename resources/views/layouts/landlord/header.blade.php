@@ -21,7 +21,10 @@
                 <!-- Botón para volver al modo Tenant (solo si tiene tenants) -->
                 @php
                     $userId = Auth::id();
-                    $tieneTenants = DB::table('tenant_user')->where('user_id', $userId)->exists();
+                    $tieneTenants = DB::table('tenant_user')
+                        ->where('user_id', $userId)
+                        ->where('is_active', true)
+                        ->exists();
                 @endphp
                 @if($tieneTenants)
                     <li class="d-none d-md-block">

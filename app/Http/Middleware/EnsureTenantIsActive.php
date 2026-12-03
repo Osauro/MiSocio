@@ -34,7 +34,7 @@ class EnsureTenantIsActive
                    && $tenant->bill_date->startOfDay()->lt(now()->startOfDay());
 
         if ($vencido) {
-            if (isTenantAdmin() || isLandlord()) {
+            if (canManageTenant()) {
                 return redirect()->route('suscripcion')
                     ->with('warning', '⚠️ Tu suscripción venció el ' . $tenant->bill_date->format('d/m/Y') . '. Renueva tu plan para continuar usando el sistema.');
             }

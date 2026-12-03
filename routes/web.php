@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\OperacionesPendientesController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\QuickOperationController;
 use App\Http\Controllers\TicketController;
 use App\Livewire\Categorias;
 use App\Livewire\Clientes;
@@ -58,7 +61,7 @@ Route::get('/manifest.json', function () {
             ['src' => '/assets/images/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
         ],
         'shortcuts' => [
-            ['name' => 'Nueva Venta', 'url' => '/venta', 'description' => 'Ir a nueva venta'],
+            ['name' => 'Nueva Venta', 'url' => '/crear-venta', 'description' => 'Ir a nueva venta'],
             ['name' => 'Dashboard',   'url' => '/dashboard', 'description' => 'Ir al dashboard'],
         ],
     ])->header('Content-Type', 'application/manifest+json');
@@ -86,6 +89,10 @@ Route::middleware('auth')->group(function () {
 
     // Crear tienda - Accesible sin tener un tenant (para crear el primero)
     Route::livewire('crear-tienda', CrearTenant::class)->name('suscripcion.create');
+
+    // Suscripciones Web Push VAPID (Android PWA / Windows Desktop)
+    Route::post('/api/push-subscriptions', [PushSubscriptionController::class, 'store'])->name('api.push-subscriptions.store');
+    Route::delete('/api/push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('api.push-subscriptions.destroy');
 });
 
 // Rutas que requieren autenticación Y tenant activo (no vencido)
@@ -99,9 +106,11 @@ Route::middleware(['auth', 'tenant', 'tenant.active'])->group(function () {
     Route::livewire('tutoriales', Tutoriales::class)->name('tutoriales');
 
     // Crear/Editar Venta - Todos los usuarios pueden acceder
+    Route::get('crear-venta', [QuickOperationController::class, 'crearVenta'])->name('ventas.crear');
     Route::livewire('venta/{ventaId}', Venta::class)->name('venta');
 
     // Crear/Editar Préstamo - Todos los usuarios pueden acceder
+    Route::get('crear-prestamo', [QuickOperationController::class, 'crearPrestamo'])->name('prestamos.crear');
     Route::livewire('prestamo/{prestamoId}', Prestamo::class)->name('prestamo');
 
     // Kardex - Todos los usuarios pueden ver
@@ -114,8 +123,13 @@ Route::middleware(['auth', 'tenant', 'tenant.active'])->group(function () {
     Route::livewire('movimientos', Movimientos::class)->name('movimientos');
 
     // Compras - Todos pueden ver; operadores solo pueden importar por QR
+    Route::get('crear-compra', [QuickOperationController::class, 'crearCompra'])->name('compras.crear');
     Route::livewire('compras', Compras::class)->name('compras');
     Route::livewire('compra/{compraId}', Compra::class)->name('compra');
+
+    // Monitor de operaciones pendientes (> 5 min) para alertas nativas
+    Route::get('/api/operaciones-pendientes', [OperacionesPendientesController::class, 'index'])
+        ->name('api.operaciones-pendientes');
 
     // Tickets
     Route::get('ticket/venta/{ventaId}', [TicketController::class, 'ventaHtml'])->name('ticket.venta');
@@ -176,11 +190,5 @@ Route::middleware(['auth', 'landlord'])->prefix('admin')->group(function () {
     Route::livewire('pagos', PagosManager::class)->name('admin.pagos');
     Route::livewire('galeria', \App\Livewire\Landlord\GaleriaManager::class)->name('admin.galeria');
 });
-
-// Marcar onboarding como completado
-Route::middleware('auth')->post('/onboarding/completado', function () {
-    auth()->user()->update(['onboarding_completado' => true]);
-    return response()->json(['ok' => true]);
-})->name('onboarding.completado');
 
 require __DIR__.'/auth.php';

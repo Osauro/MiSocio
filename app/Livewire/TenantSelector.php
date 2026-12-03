@@ -21,17 +21,11 @@ class TenantSelector extends Component
     public function loadTenants()
     {
         if (Auth::check()) {
-            // Cargar todos los tenants del usuario con su relación pivot
-            $allTenants = Auth::user()->tenants()->get();
-
-            // Filtrar: mostrar si is_active=true en pivot O si el tenant está activo (status=1)
-            $this->tenants = $allTenants->filter(function($tenant) {
-                // Verificar que pivot exista para evitar errores
-                if (!$tenant->pivot) {
-                    return false;
-                }
-                return $tenant->pivot->is_active || $tenant->status == 1;
-            });
+            // Cargar únicamente los tenants que pertenecen activamente al usuario (aplica también a Landlord)
+            $this->tenants = Auth::user()
+                ->tenants()
+                ->wherePivot('is_active', true)
+                ->get();
 
             $this->currentTenantId = currentTenantId();
         }
@@ -50,6 +44,11 @@ class TenantSelector extends Component
 
     public function selectTenant($tenantId)
     {
+        $tenantId = (int) $tenantId;
+        if (!Auth::check() || !Auth::user()->belongsToActiveTenant($tenantId)) {
+            return;
+        }
+
         if (Auth::user()->switchTenant($tenantId)) {
             session()->flash('tenant_changed', true);
             $this->showOverlay = false;

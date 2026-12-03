@@ -1,77 +1,134 @@
-<div>
-    <div class="container-fluid" style="padding-top: 0 !important;">
-        <div class="row starter-main" style="margin-top: 0 !important;">
-            <div class="col-sm-12" style="padding-top: 0 !important;">
-                <div class="card" style="margin-top: 0 !important;">
-                    <div class="card-header card-no-border pb-0 d-none d-md-block">
-                        <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <h3 class="d-none d-md-block mb-0">Clientes</h3>
-                            <div class="nav-item w-100 w-md-auto" style="max-width: 100%;">
-                                <div class="input-group">
-                                    <input type="text" class="form-control text-start" placeholder="Buscar clientes"
-                                        wire:model.live="search" style="min-width: 200px;" id="searchInput" autofocus>
-                                    <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
+<div x-data="{ viewMode: localStorage.getItem('ms_view_clientes') || 'cards', setView(m) { this.viewMode = m; localStorage.setItem('ms_view_clientes', m); } }">
+    <div class="ms-action-bar">
+        <h1 class="ms-action-title">
+            <i class="fa-solid fa-users"></i>
+            <span>Clientes</span>
+        </h1>
+        <div class="ms-action-buttons">
+            <div class="ms-view-switch" title="Cambiar vista">
+                <button type="button" :class="{ 'active': viewMode === 'cards' }" @click="setView('cards')" title="Tarjetas">
+                    <i class="fa-solid fa-grip"></i>
+                </button>
+                <button type="button" :class="{ 'active': viewMode === 'table' }" @click="setView('table')" title="Tabla">
+                    <i class="fa-solid fa-table-list"></i>
+                </button>
+            </div>
+            <button type="button" class="ms-icon-btn btn-primary-ms" wire:click="create" title="Nuevo Cliente">
+                <i class="fa-solid fa-plus"></i>
+                <span class="d-none d-sm-inline">Nuevo Cliente</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="ms-results-scrollable">
+        @if($clientes->count() > 0)
+            {{-- Vista Tarjetas --}}
+            <div class="ms-card-grid" x-show="viewMode === 'cards'">
+                @foreach($clientes as $cliente)
+                    @php
+                        $iniciales = strtoupper(mb_substr(trim($cliente->nombre ?: 'C'), 0, 2));
+                        $telLimpio = preg_replace('/\D+/', '', (string) ($cliente->celular ?? ''));
+                        $waNum = strlen($telLimpio) === 8 ? ('591' . $telLimpio) : $telLimpio;
+                    @endphp
+                    <div class="ms-result-card" wire:key="cliente-card-{{ $cliente->id }}">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <div class="ms-card-avatar">{{ $iniciales }}</div>
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-truncate" style="font-size: 0.9rem;" title="{{ $cliente->nombre }}">
+                                        {{ $cliente->nombre }}
+                                    </div>
+                                    <div class="small text-muted text-truncate">
+                                        <i class="fa-solid fa-phone me-1"></i>{{ $cliente->celular ?: 'Sin celular' }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Buscador fijo para móvil -->
-                    <div class="card-header card-no-border d-md-none" style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
-                        <div class="input-group">
-                            <input type="text" class="form-control text-start" placeholder="Buscar clientes"
-                                wire:model.live="search" id="searchInput" autofocus>
-                            <button class="btn btn-primary" wire:click="create"><i class="fa-solid fa-plus"></i></button>
+                        <div class="d-flex flex-wrap gap-1">
+                            @if($cliente->nit)
+                                <span class="ms-chip"><i class="fa-solid fa-id-card"></i> {{ $cliente->nit }}</span>
+                            @endif
+                            @if($cliente->correo)
+                                <span class="ms-chip text-truncate" style="max-width: 100%;"><i class="fa-solid fa-envelope"></i> {{ $cliente->correo }}</span>
+                            @endif
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-1 pt-2 border-top mt-auto" style="border-color: var(--ms-divider) !important;">
+                            @if($waNum)
+                                <a href="https://wa.me/{{ $waNum }}" target="_blank" rel="noopener" class="ms-micro-btn success" title="Escribir por WhatsApp">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                            @endif
+                            <button type="button" class="ms-micro-btn" wire:click="edit({{ $cliente->id }})" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="ms-micro-btn danger" wire:click="confirmDeleteCliente({{ $cliente->id }})" title="Eliminar">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </div>
                     </div>
+                @endforeach
+            </div>
 
-                    <div class="card-body transaction-history pt-0 mt-3 pb-4">
-                        <div class="row g-2">
-                            @forelse($clientes as $cliente)
-                                <div class="col-lg-4 col-md-6 col-sm-12" wire:key="cliente-{{ $cliente->id }}">
-                                    <div class="card mb-0 shadow-sm producto-card">
-                                        <div class="card-body p-3">
-                                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                                <h5 class="mb-0 fw-semibold">{{ $cliente->nombre }}</h5>
-                                                <div class="d-flex gap-1">
-                                                    <button class="btn btn-sm btn-primary"
-                                                        wire:click="edit({{ $cliente->id }})" title="Editar">
-                                                        <i class="fa-solid fa-pen"></i>
-                                                    </button>
-                                                    <button class="btn btn-sm btn-danger"
-                                                        wire:click="confirmDeleteCliente({{ $cliente->id }})"
-                                                        title="Eliminar">
-                                                        <i class="fa-solid fa-trash"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="d-flex gap-3 text-muted small">
-                                                <span>
-                                                    <i class="fa-solid fa-phone me-1"></i>{{ $cliente->celular ?? '—' }}
-                                                </span>
-                                                <span>
-                                                    <i class="fa-solid fa-id-card me-1"></i>{{ $cliente->nit ?? '—' }}
-                                                </span>
-                                                <span>
-                                                    <i class="fa-solid fa-envelope me-1"></i>{{ $cliente->correo ?? '—' }}
-                                                </span>
-                                            </div>
+            {{-- Vista Tabla --}}
+            <div class="card" x-show="viewMode === 'table'" x-cloak>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Celular</th>
+                                <th class="d-none d-md-table-cell">NIT / CI</th>
+                                <th class="d-none d-lg-table-cell">Correo</th>
+                                <th class="text-end" style="width: 120px;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($clientes as $cliente)
+                                @php
+                                    $telLimpio = preg_replace('/\D+/', '', (string) ($cliente->celular ?? ''));
+                                    $waNum = strlen($telLimpio) === 8 ? ('591' . $telLimpio) : $telLimpio;
+                                @endphp
+                                <tr wire:key="cliente-row-{{ $cliente->id }}">
+                                    <td class="fw-semibold">{{ $cliente->nombre }}</td>
+                                    <td>{{ $cliente->celular ?: '—' }}</td>
+                                    <td class="d-none d-md-table-cell">{{ $cliente->nit ?: '—' }}</td>
+                                    <td class="d-none d-lg-table-cell">{{ $cliente->correo ?: '—' }}</td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            @if($waNum)
+                                                <a href="https://wa.me/{{ $waNum }}" target="_blank" rel="noopener" class="ms-micro-btn success" title="WhatsApp">
+                                                    <i class="fa-brands fa-whatsapp"></i>
+                                                </a>
+                                            @endif
+                                            <button type="button" class="ms-micro-btn" wire:click="edit({{ $cliente->id }})" title="Editar">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
+                                            <button type="button" class="ms-micro-btn danger" wire:click="confirmDeleteCliente({{ $cliente->id }})" title="Eliminar">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
                                         </div>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="text-center py-5 empty-state">
-                                        <i class="fa-solid fa-users fa-5x mb-3 text-muted"></i>
-                                        <p class="h5 text-muted mb-0">No se encontraron resultados</p>
-                                    </div>
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
+        @else
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fa-solid fa-users fa-3x mb-3 text-muted opacity-50"></i>
+                    <p class="h6 text-muted mb-2">No se encontraron clientes</p>
+                    <button type="button" class="btn btn-sm btn-primary" wire:click="create">
+                        <i class="fa-solid fa-plus me-1"></i>Nuevo Cliente
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        @include('partials.mobile-load-more', ['results' => $clientes, 'label' => 'clientes'])
     </div>
 
     @include('partials.paginate-bar', ['results' => $clientes, 'storageKey' => 'clientes'])

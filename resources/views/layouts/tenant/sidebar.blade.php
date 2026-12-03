@@ -1,176 +1,136 @@
-<aside class="page-sidebar">
-    <div class="left-arrow" id="left-arrow"><i data-feather="arrow-left"></i></div>
-    <div class="main-sidebar" id="main-sidebar">
-        <ul class="sidebar-menu" id="simple-bar">
+<div class="ms-sidebar-backdrop" id="ms-sidebar-backdrop" onclick="msToggleMobileSidebar(true)"></div>
 
-            <!-- Dashboard -->
+<div class="ms-sidebar-dock">
+    <aside class="ms-sidebar" id="ms-sidebar" aria-label="Menú lateral">
+        {{-- Cabecera móvil del drawer --}}
+        <div class="d-flex d-lg-none align-items-center justify-content-between px-3 py-3 border-bottom"
+             style="border-color: var(--ms-divider) !important;">
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ asset('assets/images/icon-192.png') }}" alt="MiSocio" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                <span class="fw-bold">{{ currentTenant()?->name ?? 'MiSocio' }}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="msToggleMobileSidebar(true)">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        {{-- Contenedor scrollable del menú lateral --}}
+        <nav class="ms-sidebar-scrollable main-sidebar" id="main-sidebar">
+
             @if(canManageTenant())
-                <li class="sidebar-list {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
-                        <i class="fa-solid fa-house fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Dashboard</h6>
-                    </a>
-                </li>
+                <div class="ms-sidebar-group-title">Principal</div>
+                <a class="ms-sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="ms-sidebar-label">Dashboard</span>
+                </a>
             @endif
 
-            {{-- ===== POS ===== --}}
-            @if(canManageTenant() && (ventasHabilitados() || comprasHabilitados()))
-                <li class="sidebar-list {{ request()->routeIs('productos') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('productos') ? 'active' : '' }}" href="{{ route('productos') }}">
-                        <i class="fa-solid fa-box fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Productos</h6>
+            {{-- Operaciones POS --}}
+            @if(ventasHabilitados() || comprasHabilitados() || prestamosHabilitados())
+                <div class="ms-sidebar-group-title">Operaciones</div>
+
+                @if(ventasHabilitados())
+                    <a class="ms-sidebar-link {{ request()->routeIs('ventas', 'venta') ? 'active' : '' }}" href="{{ route('ventas') }}">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="ms-sidebar-label">Ventas</span>
                     </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('categorias') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('categorias') ? 'active' : '' }}" href="{{ route('categorias') }}">
-                        <i class="fa-solid fa-layer-group fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Categorías</h6>
+                @endif
+
+                @if(comprasHabilitados())
+                    <a class="ms-sidebar-link {{ request()->routeIs('compras', 'compra') ? 'active' : '' }}" href="{{ route('compras') }}">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                        <span class="ms-sidebar-label">Compras</span>
                     </a>
-                </li>
-            @endif
-            @if(ventasHabilitados())
-            <li class="sidebar-list {{ request()->routeIs('ventas') ? 'active' : '' }}">
-                <i class="fa-solid fa-thumbtack"></i>
-                <a class="sidebar-link {{ request()->routeIs('ventas') ? 'active' : '' }}" href="{{ route('ventas') }}">
-                    <i class="fa-solid fa-shopping-cart fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                    <h6 class="f-w-600">Ventas</h6>
+                @endif
+
+                @if(prestamosHabilitados() && canManageTenant())
+                    <a class="ms-sidebar-link {{ request()->routeIs('prestamos', 'prestamo') ? 'active' : '' }}" href="{{ route('prestamos') }}">
+                        <i class="fa-solid fa-handshake"></i>
+                        <span class="ms-sidebar-label">Préstamos</span>
+                    </a>
+                @endif
+
+                <a class="ms-sidebar-link {{ request()->routeIs('movimientos') ? 'active' : '' }}" href="{{ route('movimientos') }}">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span class="ms-sidebar-label">Movimientos</span>
                 </a>
-            </li>
-            @endif
-            @if(comprasHabilitados())
-                <li class="sidebar-list {{ request()->routeIs('compras') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('compras') ? 'active' : '' }}" href="{{ route('compras') }}">
-                        <i class="fa-solid fa-basket-shopping fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Compras</h6>
-                    </a>
-                </li>
-            @endif
-            @if(prestamosHabilitados())
-                <li class="sidebar-list {{ request()->routeIs('prestamos') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('prestamos') ? 'active' : '' }}" href="{{ route('prestamos') }}">
-                        <i class="fa-solid fa-handshake fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Préstamos</h6>
-                    </a>
-                </li>
-            @endif
-            @if(comprasHabilitados())
-            <li class="sidebar-list {{ request()->routeIs('kardex') ? 'active' : '' }}">
-                <i class="fa-solid fa-thumbtack"></i>
-                <a class="sidebar-link {{ request()->routeIs('kardex') ? 'active' : '' }}" href="{{ route('kardex') }}">
-                    <i class="fa-solid fa-clipboard-list fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                    <h6 class="f-w-600">Kardex</h6>
-                </a>
-            </li>
-            @endif
-            @if(comprasHabilitados())
-                <li class="sidebar-list {{ request()->routeIs('inventarios') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('inventarios') ? 'active' : '' }}" href="{{ route('inventarios') }}">
-                        <i class="fa-solid fa-boxes-stacked fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Inventarios</h6>
-                    </a>
-                </li>
             @endif
 
-            {{-- ===== Hospedaje (solo si está habilitado) ===== --}}
+            {{-- Catálogo & Stock --}}
+            @if((canManageTenant() && (ventasHabilitados() || comprasHabilitados())) || comprasHabilitados())
+                <div class="ms-sidebar-group-title">Catálogo &amp; Stock</div>
+
+                @if(canManageTenant() && (ventasHabilitados() || comprasHabilitados()))
+                    <a class="ms-sidebar-link {{ request()->routeIs('productos') ? 'active' : '' }}" href="{{ route('productos') }}">
+                        <i class="fa-solid fa-box"></i>
+                        <span class="ms-sidebar-label">Productos</span>
+                    </a>
+                    <a class="ms-sidebar-link {{ request()->routeIs('categorias') ? 'active' : '' }}" href="{{ route('categorias') }}">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span class="ms-sidebar-label">Categorías</span>
+                    </a>
+                @endif
+
+                @if(comprasHabilitados())
+                    <a class="ms-sidebar-link {{ request()->routeIs('kardex') ? 'active' : '' }}" href="{{ route('kardex') }}">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span class="ms-sidebar-label">Kardex</span>
+                    </a>
+                    <a class="ms-sidebar-link {{ request()->routeIs('inventarios', 'inventario') ? 'active' : '' }}" href="{{ route('inventarios') }}">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span class="ms-sidebar-label">Inventarios</span>
+                    </a>
+                @endif
+            @endif
+
+            {{-- Hospedaje --}}
             @if(canManageTenant() && hospedajesHabilitados())
-                <li class="sidebar-list {{ request()->routeIs('habitaciones') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('habitaciones') ? 'active' : '' }}" href="{{ route('habitaciones') }}">
-                        <i class="fa-solid fa-door-open fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Habitaciones</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('hospedajes') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('hospedajes') ? 'active' : '' }}" href="{{ route('hospedajes') }}">
-                        <i class="fa-solid fa-book fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Historial Hosp.</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('tipos-habitacion') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('tipos-habitacion') ? 'active' : '' }}" href="{{ route('tipos-habitacion') }}">
-                        <i class="fa-solid fa-tags fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Tarifas</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('modalidades') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('modalidades') ? 'active' : '' }}" href="{{ route('modalidades') }}">
-                        <i class="fa-solid fa-clock fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Modalidades</h6>
-                    </a>
-                </li>
-            @endif
-
-            {{-- ===== Administración ===== --}}
-            @if(canManageTenant())
-                <li class="sidebar-list {{ request()->routeIs('usuarios') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('usuarios') ? 'active' : '' }}" href="{{ route('usuarios') }}">
-                        <i class="fa-solid fa-user-gear fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Usuarios</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('clientes') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('clientes') ? 'active' : '' }}" href="{{ route('clientes') }}">
-                        <i class="fa-solid fa-users fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Clientes</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('movimientos') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('movimientos') ? 'active' : '' }}" href="{{ route('movimientos') }}">
-                        <i class="fa-solid fa-file-invoice-dollar fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Movimientos</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('suscripcion') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('suscripcion') ? 'active' : '' }}" href="{{ route('suscripcion') }}">
-                        <i class="fa-solid fa-credit-card fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Suscripción</h6>
-                    </a>
-                </li>
-                <li class="sidebar-list {{ request()->routeIs('config') ? 'active' : '' }}">
-                    <i class="fa-solid fa-thumbtack"></i>
-                    <a class="sidebar-link {{ request()->routeIs('config') ? 'active' : '' }}" href="{{ route('config') }}">
-                        <i class="fa-solid fa-gear fa-fw" style="font-size: 20px; color: var(--theme-default);"></i>
-                        <h6 class="f-w-600">Configuración</h6>
-                    </a>
-                </li>
-            @endif
-
-            {{-- ===== Tutoriales ===== --}}
-            <li class="sidebar-list {{ request()->routeIs('tutoriales') ? 'active' : '' }}">
-                <i class="fa-solid fa-thumbtack"></i>
-                <a class="sidebar-link {{ request()->routeIs('tutoriales') ? 'active' : '' }}" href="{{ route('tutoriales') }}">
-                    <i class="fa-brands fa-youtube fa-fw" style="font-size: 20px; color: #ff0000;"></i>
-                    <h6 class="f-w-600">Tutoriales</h6>
+                <div class="ms-sidebar-group-title">Hospedaje</div>
+                <a class="ms-sidebar-link {{ request()->routeIs('habitaciones') ? 'active' : '' }}" href="{{ route('habitaciones') }}">
+                    <i class="fa-solid fa-door-open"></i>
+                    <span class="ms-sidebar-label">Habitaciones</span>
                 </a>
-            </li>
+                <a class="ms-sidebar-link {{ request()->routeIs('hospedajes') ? 'active' : '' }}" href="{{ route('hospedajes') }}">
+                    <i class="fa-solid fa-book"></i>
+                    <span class="ms-sidebar-label">Historial Hosp.</span>
+                </a>
+                <a class="ms-sidebar-link {{ request()->routeIs('tipos-habitacion') ? 'active' : '' }}" href="{{ route('tipos-habitacion') }}">
+                    <i class="fa-solid fa-tags"></i>
+                    <span class="ms-sidebar-label">Tarifas</span>
+                </a>
+                <a class="ms-sidebar-link {{ request()->routeIs('modalidades') ? 'active' : '' }}" href="{{ route('modalidades') }}">
+                    <i class="fa-solid fa-clock"></i>
+                    <span class="ms-sidebar-label">Modalidades</span>
+                </a>
+            @endif
 
-        </ul>
-    </div>
+            {{-- Administración --}}
+            @if(canManageTenant())
+                <div class="ms-sidebar-group-title">Administración</div>
+                <a class="ms-sidebar-link {{ request()->routeIs('clientes') ? 'active' : '' }}" href="{{ route('clientes') }}">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="ms-sidebar-label">Clientes</span>
+                </a>
+                <a class="ms-sidebar-link {{ request()->routeIs('usuarios') ? 'active' : '' }}" href="{{ route('usuarios') }}">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span class="ms-sidebar-label">Usuarios</span>
+                </a>
+                <a class="ms-sidebar-link {{ request()->routeIs('suscripcion') ? 'active' : '' }}" href="{{ route('suscripcion') }}">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span class="ms-sidebar-label">Suscripción</span>
+                </a>
+                <a class="ms-sidebar-link {{ request()->routeIs('config') ? 'active' : '' }}" href="{{ route('config') }}">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="ms-sidebar-label">Configuración</span>
+                </a>
+            @endif
 
-    {{-- Botón reiniciar tour --}}
-    <div class="px-3 py-2 border-top" style="position: sticky; bottom: 0; background: var(--sidebar-bg, #fff);">
-        <button id="btn-iniciar-tour"
-            onclick="window.MiSocioTour && window.MiSocioTour.iniciar()"
-            class="btn btn-sm w-100 d-flex align-items-center gap-2"
-            style="background: transparent; border: 1px dashed rgba(128,128,128,.4); color: inherit; font-size: .78rem; padding: 6px 10px;"
-            title="Ver guía de inicio">
-            <i class="fa-solid fa-circle-play" style="color: var(--theme-default); font-size: 15px;"></i>
-            <span class="f-w-500">Ver guía de inicio</span>
-        </button>
-    </div>
-
-    <div class="right-arrow" id="right-arrow"><i data-feather="arrow-right"></i></div>
-</aside>
+            {{-- Ayuda --}}
+            <div class="ms-sidebar-group-title">Ayuda</div>
+            <a class="ms-sidebar-link {{ request()->routeIs('tutoriales') ? 'active' : '' }}" href="{{ route('tutoriales') }}">
+                <i class="fa-brands fa-youtube" style="color: #ef4444;"></i>
+                <span class="ms-sidebar-label">Tutoriales</span>
+            </a>
+        </nav>
+    </aside>
+</div>

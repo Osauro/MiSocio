@@ -44,8 +44,9 @@
                         <button class="btn btn-xs btn-outline-primary" wire:click="edit({{ $tipo->id }})" title="Editar tipo">
                             <i class="fa-solid fa-pen"></i>
                         </button>
-                        <button class="btn btn-xs btn-outline-danger" wire:click="eliminarTipo({{ $tipo->id }})"
-                                wire:confirm="¿Eliminar este tipo de habitación?" title="Eliminar">
+                        <button type="button" class="btn btn-xs btn-outline-danger"
+                                @click="window.misocioConfirm({ title: '¿Eliminar tipo de habitación?', text: 'Esta acción no se puede deshacer.', confirmButtonText: 'Sí, eliminar' }, () => $wire.eliminarTipo({{ $tipo->id }}))"
+                                title="Eliminar">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -137,9 +138,8 @@
                                             title="Editar">
                                         <i class="fa-solid fa-pen" style="font-size:.5rem;color:#0d6efd;"></i>
                                     </button>
-                                    <button class="btn p-0 d-flex align-items-center justify-content-center"
-                                            wire:click="eliminarHabitacion({{ $hab->id }})"
-                                            wire:confirm="¿Eliminar habitación {{ $hab->numero }}?"
+                                    <button type="button" class="btn p-0 d-flex align-items-center justify-content-center"
+                                            @click="window.misocioConfirm({ title: '¿Eliminar habitación?', text: @js('Se eliminará la habitación ' . $hab->numero . '.'), confirmButtonText: 'Sí, eliminar' }, () => $wire.eliminarHabitacion({{ $hab->id }}))"
                                             style="width:18px;height:18px;background:rgba(220,53,69,.15);border-radius:3px;border:none;"
                                             title="Eliminar">
                                         <i class="fa-solid fa-trash" style="font-size:.5rem;color:#dc3545;"></i>

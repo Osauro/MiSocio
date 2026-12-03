@@ -1,12 +1,12 @@
-﻿<div>
+<div>
     <div class="container-fluid">
         <div class="row starter-main">
             <div class="col-sm-12">
                 <div class="card">
 
                     <!-- Header escritorio -->
-                    <div class="card-header card-no-border pb-0 d-none d-md-block"
-                        style="position: sticky; top: 0; z-index: 1050; background-color: white;">
+                    <div class="card-header card-no-border pb-2 d-none d-md-block"
+                        style="position: sticky; top: 0; z-index: 20; background-color: var(--ms-surface-elevated);">
                         <div class="header-top d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <h3 class="d-none d-md-block mb-0">Inventario #{{ $inventarioFolio }}</h3>
                             <div class="d-flex gap-2 align-items-center">
@@ -36,7 +36,7 @@
 
                     <!-- Header movil -->
                     <div class="card-header card-no-border d-md-none"
-                        style="position: sticky; top: 70px; z-index: 1030; background-color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 8px 12px; margin: 0;">
+                        style="position: sticky; top: 54px; z-index: 20; background-color: var(--ms-surface-elevated); box-shadow: var(--ms-shadow-sm); padding: 8px 12px; margin: 0;">
                         <div class="d-flex gap-2 align-items-center">
                             <button class="btn btn-warning btn-sm flex-shrink-0" title="Actualizar stock"
                                 wire:click="actualizarStockSistema"
@@ -285,4 +285,12 @@ function swalFinalizarInventario(id, folio, total) {
         }
     });
 }
+
+document.addEventListener('livewire:init', function () {
+    Livewire.on('abrir-ticket-inventario-y-redirigir', function () {
+        setTimeout(function () {
+            window.location.href = '{{ route("inventarios") }}';
+        }, 500);
+    });
+});
 </script>

@@ -271,8 +271,19 @@ class Prestamo extends Component
             if ($unico['stock'] > 0) {
                 $this->agregarProducto($unico['id']);
                 $this->buscar = '';
+                $this->dispatch('clear-global-search');
             }
         }
+    }
+
+    #[On('global-search')]
+    public function onGlobalSearch(string $query = ''): void
+    {
+        if ((string) $this->buscar === $query) {
+            return;
+        }
+        $this->buscar = $query;
+        $this->updatedBuscar();
     }
 
     public function agregarProducto($productoId)
@@ -801,22 +812,22 @@ class Prestamo extends Component
                 } catch (\Throwable) {}
             }
 
-            // Imprimir ticket automáticamente si está configurado
-            $config = TenantConfig::getOrCreateForTenant(currentTenantId());
+            // Imprimir ticket automáticamente vía DS Printer (UniversalJob v3) si está configurado
             if ($config->impresion_auto_prestamo) {
                 $prestamoCompleto = \App\Models\Prestamo::with([
                     'cliente', 'user',
                     'prestamoItems.producto' => fn($q) => $q->withTrashed(),
                 ])->find($this->prestamo->id);
-                /** @var \App\Services\EscposPrinterService $svc */
-                $svc = app(\App\Services\EscposPrinterService::class);
-                $job = $svc->buildPrestamoJob($prestamoCompleto, $config);
-                if ($job) {
-                    $this->dispatch('enviar-a-agente',
-                        agentUrl:   config('print_agent.base_url'),
-                        job:        $job,
-                        successMsg: 'Préstamo #' . ($prestamoCompleto->numero_folio ?? $prestamoCompleto->id) . ' enviado a imprimir'
-                    );
+                if ($prestamoCompleto) {
+                    $built = app(\App\Services\DsPrinterService::class)->buildJobPrestamo($prestamoCompleto, $config);
+                    if (!empty($built['ok']) && !empty($built['uri'])) {
+                        $this->dispatch('print-agent',
+                            uri:        $built['uri'],
+                            printer:    $built['printer'] ?? '',
+                            paper:      $built['paper'] ?? '80mm',
+                            successMsg: 'Préstamo #' . ($prestamoCompleto->numero_folio ?? $prestamoCompleto->id) . ' enviado a DS Printer'
+                        );
+                    }
                 }
             }
             $this->dispatch('abrir-ticket-prestamo-y-redirigir');

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Hospedaje;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Livewire\Component;
@@ -10,7 +11,7 @@ use Livewire\WithPagination;
 
 class Hospedajes extends Component
 {
-    use WithPagination, RequiresTenant, SweetAlertTrait;
+    use WithPagination, HasPaginateState, RequiresTenant, SweetAlertTrait;
 
     public $search = '';
     public $filtroEstado = '';
@@ -25,6 +26,7 @@ class Hospedajes extends Component
         if (!hospedajesHabilitados()) {
             abort(403, 'El módulo de hospedajes no está habilitado.');
         }
+        $this->loadPaginateState('hospedajes', 15);
     }
 
     public function updatingSearch()

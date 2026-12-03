@@ -44,7 +44,8 @@ function initSweetAlertListeners() {
                 title: title,
                 html: text,
                 showConfirmButton: false,
-                timer: 2000
+                timer: 2000,
+                customClass: { container: 'swal2-above-overlay' }
             })
         })
 
@@ -54,7 +55,8 @@ function initSweetAlertListeners() {
                 icon: 'error',
                 title: title,
                 html: text,
-                confirmButtonText: 'Aceptar'
+                confirmButtonText: 'Aceptar',
+                customClass: { container: 'swal2-above-overlay' }
             })
         })
 
@@ -64,7 +66,8 @@ function initSweetAlertListeners() {
                 icon: 'warning',
                 title: title,
                 html: text,
-                confirmButtonText: 'Aceptar'
+                confirmButtonText: 'Aceptar',
+                customClass: { container: 'swal2-above-overlay' }
             })
         })
 
@@ -74,7 +77,8 @@ function initSweetAlertListeners() {
                 icon: 'info',
                 title: title,
                 html: text,
-                confirmButtonText: 'Aceptar'
+                confirmButtonText: 'Aceptar',
+                customClass: { container: 'swal2-above-overlay' }
             })
         })
 
@@ -84,12 +88,13 @@ function initSweetAlertListeners() {
             Swal.fire({
                 title: d.title,
                 html: d.text,
-                icon: 'warning',
+                icon: d.icon || 'warning',
                 showCancelButton: true,
                 confirmButtonColor: d.confirmButtonColor || '#d33',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: d.confirmButtonText || 'Sí, eliminar',
-                cancelButtonText: 'Cancelar'
+                cancelButtonText: d.cancelButtonText || 'Cancelar',
+                customClass: { container: 'swal2-above-overlay' }
             }).then((result) => {
                 if (result.isConfirmed) {
                     const eventName = d.event || 'delete';
@@ -101,12 +106,14 @@ function initSweetAlertListeners() {
 
         // SweetAlert - Toast notifications
         Livewire.on('swal:toast', (data) => {
+            const payload = Array.isArray(data) ? (data[0] || {}) : (data || {});
             const Toast = Swal.mixin({
                 toast: true,
                 position: 'top-end',
                 showConfirmButton: false,
-                timer: 3000,
+                timer: 3200,
                 timerProgressBar: true,
+                customClass: { container: 'swal2-above-overlay' },
                 didOpen: (toast) => {
                     toast.addEventListener('mouseenter', Swal.stopTimer)
                     toast.addEventListener('mouseleave', Swal.resumeTimer)
@@ -114,8 +121,8 @@ function initSweetAlertListeners() {
             })
 
             Toast.fire({
-                icon: data.type || data[0].type,
-                title: data.message || data[0].message
+                icon: payload.type || 'info',
+                title: payload.message || ''
             })
         })
     })
@@ -145,23 +152,7 @@ document.addEventListener('livewire:init', function() {
     });
 });
 
-// Poner foco en el input de búsqueda al cargar la página
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.focus();
-    }
-});
-
-// Mantener foco después de actualizaciones de Livewire
-document.addEventListener('livewire:init', () => {
-    Livewire.hook('morph.updated', ({ el, component }) => {
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput && document.activeElement !== searchInput) {
-            searchInput.focus();
-        }
-    });
-});
+// Enfoque inteligente de búsqueda delegado a misocio-ux.js (no interrumpe móvil ni modales)
 
 // Dropdown del usuario - Click para toggle
 document.addEventListener('DOMContentLoaded', function() {

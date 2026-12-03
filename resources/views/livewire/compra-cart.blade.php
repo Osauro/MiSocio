@@ -1,17 +1,12 @@
 <div x-data x-on:actualizar-badge-compra.window="$wire.actualizarContador()">
-@if($compraPendienteId)
-    <a href="{{ route('compra', ['compraId' => $compraPendienteId]) }}" class="cart-icon-link position-relative" title="Compra en proceso">
-        <i class="fa-solid fa-basket-shopping fa-lg"></i>
+    <a href="{{ $compraPendienteId ? route('compra', ['compraId' => $compraPendienteId]) : route('compras') }}"
+       class="ms-nav-icon-btn {{ $compraPendienteId ? 'has-pending' : '' }} {{ request()->routeIs('compras', 'compra') ? 'active' : '' }}"
+       title="{{ $compraPendienteId ? 'Continuar compra en proceso' : 'Compras' }}">
+        <i class="fa-solid fa-basket-shopping"></i>
         @if($cantidadPendientes > 0)
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            <span class="ms-cart-counter">
                 {{ $cantidadPendientes }}
-                <span class="visually-hidden">items en compra</span>
             </span>
         @endif
     </a>
-@else
-    <a href="{{ route('compras') }}" class="cart-icon-link position-relative" title="Compras">
-        <i class="fa-solid fa-basket-shopping fa-lg"></i>
-    </a>
-@endif
 </div>

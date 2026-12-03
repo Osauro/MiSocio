@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\User;
 use App\Services\GreenApiService;
 use App\Models\TenantConfig;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,7 @@ use Livewire\WithPagination;
 
 class Usuarios extends Component
 {
-    use WithPagination, WithFileUploads, SweetAlertTrait, RequiresTenant;
+    use WithPagination, HasPaginateState, WithFileUploads, SweetAlertTrait, RequiresTenant;
 
     public $search = '';
     public $perPage;
@@ -53,7 +54,7 @@ class Usuarios extends Component
 
     public function mount()
     {
-        $this->perPage = $_COOKIE['paginateUsuarios'] ?? 15;
+        $this->loadPaginateState('usuarios', 15);
     }
 
     public function render()

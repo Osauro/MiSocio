@@ -3,6 +3,7 @@
 namespace App\Livewire\Landlord;
 
 use App\Models\PlanSuscripcion;
+use App\Traits\HasPaginateState;
 use App\Traits\SweetAlertTrait;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class PlanesSuscripcion extends Component
 {
-    use WithPagination, SweetAlertTrait, WithFileUploads;
+    use WithPagination, HasPaginateState, SweetAlertTrait, WithFileUploads;
 
     public $search = '';
     public $perPage = 10;
@@ -51,10 +52,15 @@ class PlanesSuscripcion extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginatePlanes']) ? (int)$_COOKIE['paginatePlanes'] : 10;
+        $this->loadPaginateState('planes', 10);
     }
 
     public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function create()
     {
         $this->reset(['planId', 'nombre', 'slug', 'duracion_meses', 'precio', 'descripcion', 'activo', 'orden', 'caracteristicas', 'qr_imagen', 'qr_imagen_existente', 'eliminar_qr']);
         $this->activo = true;

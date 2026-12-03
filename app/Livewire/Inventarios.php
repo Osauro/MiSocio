@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Inventario as InventarioModel;
 use App\Models\InventarioItem;
 use App\Models\Producto;
+use App\Traits\HasPaginateState;
 use App\Traits\RequiresTenant;
 use App\Traits\SweetAlertTrait;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,7 @@ use Livewire\WithPagination;
 
 class Inventarios extends Component
 {
-    use WithPagination, RequiresTenant, SweetAlertTrait;
+    use WithPagination, HasPaginateState, RequiresTenant, SweetAlertTrait;
 
     public $perPage = 12;
 
@@ -27,7 +28,7 @@ class Inventarios extends Component
 
     public function mount()
     {
-        $this->perPage = isset($_COOKIE['paginateInventarios']) ? (int)$_COOKIE['paginateInventarios'] : 12;
+        $this->loadPaginateState('inventarios', 12);
     }
 
     public function crearInventario()
@@ -155,6 +156,26 @@ class Inventarios extends Component
         $this->modalData     = [];
         $this->modalAllItems = [];
         $this->modalPage     = 1;
+    }
+
+    public function imprimirTicket($inventarioId)
+    {
+        $inventario = InventarioModel::with(['user', 'items.producto'])
+            ->where('tenant_id', currentTenantId())
+            ->findOrFail($inventarioId);
+
+        $config = \App\Models\TenantConfig::getOrCreateForTenant(currentTenantId());
+        $built  = app(\App\Services\DsPrinterService::class)->buildJobInventario($inventario, $config);
+        if (!empty($built['ok']) && !empty($built['uri'])) {
+            $this->dispatch('print-agent',
+                uri:        $built['uri'],
+                printer:    $built['printer'] ?? '',
+                paper:      $built['paper'] ?? '80mm',
+                successMsg: 'Inventario #' . ($inventario->numero_folio ?? $inventario->id) . ' enviado a DS Printer'
+            );
+        } else {
+            $this->toast('error', $built['error'] ?? 'No se pudo generar la impresión para DS Printer');
+        }
     }
 
     public function eliminar($inventarioId)

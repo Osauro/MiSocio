@@ -57,9 +57,9 @@
                                                         wire:click="edit({{ $tenant->id }})" title="Editar">
                                                         <i class="fa-solid fa-pen"></i>
                                                     </button>
-                                                    <button class="btn btn-danger btn-sm py-0 px-1" style="font-size: 0.65rem;"
-                                                        onclick="confirm('¿Eliminar?') || event.stopImmediatePropagation()"
-                                                        wire:click="delete({{ $tenant->id }})" title="Eliminar">
+                                                    <button type="button" class="btn btn-danger btn-sm py-0 px-1" style="font-size: 0.65rem;"
+                                                        @click="window.misocioConfirm({ title: '¿Eliminar tienda?', text: @js('Se eliminará el tenant "' . $tenant->name . '".'), confirmButtonText: 'Sí, eliminar' }, () => $wire.delete({{ $tenant->id }}))"
+                                                        title="Eliminar">
                                                         <i class="fa-solid fa-trash"></i>
                                                     </button>
                                                 </div>
@@ -149,6 +149,7 @@
         </div>
     </div>
 
+    @include('partials.mobile-load-more', ['results' => $tenants, 'label' => 'tenants'])
     @include('partials.paginate-bar', ['results' => $tenants, 'storageKey' => 'tenants'])
 
     <!-- Modal para Crear/Editar -->
