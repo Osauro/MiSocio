@@ -1110,13 +1110,20 @@ class DsPrinterService
 
     public function sanitize(string $text): string
     {
-        return strtr($text, [
+        $clean = strtr($text, [
             'ñ' => 'n', 'Ñ' => 'N',
             'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u',
             'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U',
             'ü' => 'u', 'Ü' => 'U',
             '¡' => '!', '¿' => '?',
+            'N°' => 'No.', 'n°' => 'no.', 'Nº' => 'No.', 'nº' => 'no.',
+            '°' => 'o', 'º' => 'o', 'ª' => 'a',
+            '–' => '-', '—' => '-', '·' => '.',
+            '´' => "'", '‘' => "'", '’' => "'", '“' => '"', '”' => '"',
         ]);
+
+        // Evitar bytes UTF-8 multibyte (ej. Â°) en impresoras térmicas ESC/POS
+        return preg_replace('/[^\x0A\x20-\x7E]/', '', $clean) ?? $clean;
     }
 
     private function productoRow(

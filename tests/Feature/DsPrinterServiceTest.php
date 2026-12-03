@@ -305,4 +305,60 @@ class DsPrinterServiceTest extends TestCase
 
         $this->assertSame($tenantPropio->id, session('current_tenant_id'));
     }
+
+    public function test_sanitize_replaces_degree_and_non_ascii_and_venta_sections_never_contain_false(): void
+    {
+        $svc = app(DsPrinterService::class);
+
+        $this->assertSame(
+            'Zona Villa Caluyo Av. 9 No. 206',
+            $svc->sanitize('Zona Villa Caluyo Av. 9 N° 206')
+        );
+        $this->assertSame('10o piso - 1a puerta', $svc->sanitize('10° piso — 1ª puerta'));
+
+        $config = TenantConfig::getOrCreateForTenant($this->tenant->id);
+        $config->update([
+            'nombre_tienda'       => 'LICORERIA FADI',
+            'direccion'           => 'Zona Villa Caluyo Av. 9 N° 206',
+            'qr_ventas'           => false,
+            'footer_ventas'       => true,
+            'propietario_nombre'  => 'Diego Alejandro Quinta Rios',
+            'propietario_celular' => '73010688',
+        ]);
+
+        $totals = $svc->buildEscTotals(['TOTAL' => 160.0], 48);
+        $footer = $svc->buildEscFooter('!Gracias por su compra!', 48, $config);
+
+        $this->assertStringNotContainsString('false', strtolower($totals));
+        $this->assertStringNotContainsString('false', strtolower($footer));
+
+        $job = $svc->assembleJob(
+            'ventas',
+            $svc->buildEscHeader([
+                'store'     => $config->nombre_tienda,
+                'direccion' => $config->direccion,
+                'title'     => 'VENTA #1199',
+                'date'      => '03/12/2026 02:39',
+                'user'      => 'Rodrigo Rojas',
+                'client'    => 'S/N',
+            ], 48),
+            $svc->buildEscBody([
+                ['nombre' => 'Huari Lager 440cc', 'cant' => '1p', 'precio' => 'x160.00', 'subtotal' => '160.00'],
+            ], 48),
+            $totals,
+            $footer,
+            '',
+            ['qr' => false],
+            $config
+        );
+
+        $this->assertFalse($job['qr']);
+        $this->assertSame('', $job['qr_content']);
+
+        foreach (['header', 'body', 'totals', 'footer'] as $sec) {
+            $decoded = DsPrinterService::decodeSection($job[$sec]);
+            $this->assertStringNotContainsString('false', strtolower($decoded));
+            $this->assertStringNotContainsString('Â', $decoded);
+        }
+    }
 }
