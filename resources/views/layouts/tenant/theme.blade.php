@@ -110,7 +110,7 @@
 
     <!-- Custom CSS + Nuevo Design System MiSocio (estilo FADI + color dinámico tenant) -->
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/css/misocio-ui.css') }}?v=5" />
+    <link rel="stylesheet" href="{{ asset('assets/css/misocio-ui.css') }}?v=6" />
 
     @stack('styles')
 </head>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misocio-v13';
+const CACHE_NAME = 'misocio-v14';
 
 // Recursos estáticos a cachear en instalación
 const PRECACHE_URLS = [
