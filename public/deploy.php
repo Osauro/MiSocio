@@ -338,8 +338,11 @@ foreach ($dirs as $dir) {
     }
 }
 if (DIRECTORY_SEPARATOR !== '\\') {
+    // Permitir que Apache (nobody) atraviese projectRoot hacia el enlace simbólico storage/app/public sin listar el directorio raíz
+    run("chmod 711 \"{$projectRoot}\"");
     run("chmod -R 775 \"{$projectRoot}/bootstrap/cache\"");
     run("chmod -R 775 \"{$projectRoot}/storage\"");
+    run("chmod -R a+rX \"{$projectRoot}/storage/app/public\"");
 }
 
 // ── 5. CONFIGURACIÓN DEL ARCHIVO .ENV ────────────────────────────────────────
@@ -454,6 +457,9 @@ if ($isMiSocio) {
 }
 
 file_put_contents($envFile, trim($envContent) . "\n");
+if (DIRECTORY_SEPARATOR !== '\\') {
+    @chmod($envFile, 0600);
+}
 echo "✔ Archivo .env configurado correctamente.\n\n";
 
 // Asegurar APP_KEY si aún no existe
