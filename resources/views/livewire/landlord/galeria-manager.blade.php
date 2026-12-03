@@ -127,64 +127,66 @@
 
     @script
     <script>
-        window.abrirLightbox = function (src, alt) {
-            const overlay = document.getElementById('lightbox-overlay');
-            const img = document.getElementById('lightbox-img');
-            img.src = src;
-            img.alt = alt;
-            overlay.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        };
-        window.cerrarLightbox = function () {
-            const overlay = document.getElementById('lightbox-overlay');
-            if (overlay) overlay.style.display = 'none';
-            document.body.style.overflow = '';
-        };
+        (() => {
+            window.abrirLightbox = function (src, alt) {
+                const overlay = document.getElementById('lightbox-overlay');
+                const img = document.getElementById('lightbox-img');
+                img.src = src;
+                img.alt = alt;
+                overlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            };
+            window.cerrarLightbox = function () {
+                const overlay = document.getElementById('lightbox-overlay');
+                if (overlay) overlay.style.display = 'none';
+                document.body.style.overflow = '';
+            };
 
-        if (!window.__msGaleriaBound) {
-            window.__msGaleriaBound = true;
+            if (!window.__msGaleriaBound) {
+                window.__msGaleriaBound = true;
 
-            document.addEventListener('keydown', e => { if (e.key === 'Escape') window.cerrarLightbox(); });
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') window.cerrarLightbox(); });
 
-            // Mostrar spinner al seleccionar archivo
-            document.addEventListener('change', function (e) {
-                if (e.target && e.target.type === 'file' && e.target.getAttribute('wire:model') === 'nuevaImagen') {
-                    if (e.target.files && e.target.files.length > 0) {
+                // Mostrar spinner al seleccionar archivo
+                document.addEventListener('change', function (e) {
+                    if (e.target && e.target.type === 'file' && e.target.getAttribute('wire:model') === 'nuevaImagen') {
+                        if (e.target.files && e.target.files.length > 0) {
+                            const overlay = document.getElementById('upload-overlay');
+                            if (overlay) overlay.style.display = 'flex';
+                        }
+                    }
+                }, true);
+
+                Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
+                    succeed(() => {
                         const overlay = document.getElementById('upload-overlay');
-                        if (overlay) overlay.style.display = 'flex';
-                    }
-                }
-            }, true);
+                        if (overlay) overlay.style.display = 'none';
+                    });
+                    fail(() => {
+                        const overlay = document.getElementById('upload-overlay');
+                        if (overlay) overlay.style.display = 'none';
+                    });
+                });
 
-            Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
-                succeed(() => {
-                    const overlay = document.getElementById('upload-overlay');
-                    if (overlay) overlay.style.display = 'none';
+                Livewire.on('swal:pedir-nombre', (data) => {
+                    const id = data[0]?.id ?? data.id;
+                    Swal.fire({
+                        title: 'Nombre de la imagen',
+                        input: 'text',
+                        inputPlaceholder: 'Escribe un nombre descriptivo...',
+                        showCancelButton: true,
+                        confirmButtonText: 'Guardar',
+                        cancelButtonText: 'Omitir',
+                        confirmButtonColor: '#198754',
+                        inputAttributes: { autocomplete: 'off' },
+                    }).then((result) => {
+                        if (result.isConfirmed && result.value.trim() !== '') {
+                            Livewire.dispatch('guardarNombreImagen', { id: id, nombre: result.value.trim() });
+                        }
+                    });
                 });
-                fail(() => {
-                    const overlay = document.getElementById('upload-overlay');
-                    if (overlay) overlay.style.display = 'none';
-                });
-            });
-
-            Livewire.on('swal:pedir-nombre', (data) => {
-                const id = data[0]?.id ?? data.id;
-                Swal.fire({
-                    title: 'Nombre de la imagen',
-                    input: 'text',
-                    inputPlaceholder: 'Escribe un nombre descriptivo...',
-                    showCancelButton: true,
-                    confirmButtonText: 'Guardar',
-                    cancelButtonText: 'Omitir',
-                    confirmButtonColor: '#198754',
-                    inputAttributes: { autocomplete: 'off' },
-                }).then((result) => {
-                    if (result.isConfirmed && result.value.trim() !== '') {
-                        Livewire.dispatch('guardarNombreImagen', { id: id, nombre: result.value.trim() });
-                    }
-                });
-            });
-        }
+            }
+        })();
     </script>
     @endscript
 </div>

@@ -519,110 +519,112 @@
 
     @script
     <script>
-        // Foco inicial en el buscador solo al montar el componente
-        if (!$wire.mostrarModal) {
-            requestAnimationFrame(() => {
-                const s = document.getElementById('searchInput');
-                if (s) s.focus();
-            });
-        }
-
-        // Aplicar foco en precio_por_menor DESPUÉS de que Livewire termine el DOM patch
-        if (!window.__msProductosHooksBound) {
-            window.__msProductosHooksBound = true;
-
-            Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
-                succeed(({ snapshot, effects }) => {
-                    if (window._focusMenorProductos) {
-                        window._focusMenorProductos = false;
-                        requestAnimationFrame(() => {
-                            requestAnimationFrame(() => {
-                                const el = document.getElementById('precio_por_menor');
-                                if (el) { el.focus(); el.select(); }
-                            });
-                        });
-                    }
+        (() => {
+            // Foco inicial en el buscador solo al montar el componente
+            if (!$wire.mostrarModal) {
+                requestAnimationFrame(() => {
+                    const s = document.getElementById('searchInput');
+                    if (s) s.focus();
                 });
-            });
+            }
 
-            Livewire.on('reset-tags', () => {
-                window.dispatchEvent(new CustomEvent('reset-tags-alpine'));
-            });
+            // Aplicar foco en precio_por_menor DESPUÉS de que Livewire termine el DOM patch
+            if (!window.__msProductosHooksBound) {
+                window.__msProductosHooksBound = true;
 
-            Livewire.on('load-tags', () => {
-                window.dispatchEvent(new CustomEvent('load-tags-alpine'));
-            });
-
-            Livewire.on('medida-created', () => {
-                Livewire.dispatch('$refresh');
-            });
-        }
-
-        // Alpine.js component para tags profesionales
-        window.tagsInput = function() {
-            return {
-                tags: [],
-                currentTag: '',
-
-                init() {
-                    this.loadTagsFromWire();
-
-                    window.addEventListener('reset-tags-alpine', () => {
-                        this.resetTags();
-                    });
-
-                    window.addEventListener('load-tags-alpine', () => {
-                        this.loadTagsFromWire();
-                    });
-
-                    window.addEventListener('tags-loaded', (event) => {
-                        if (event.detail && event.detail.tags) {
-                            this.$wire.tags_input = event.detail.tags;
-                            this.loadTagsFromWire();
+                Livewire.hook('commit', ({ component, commit, respond, succeed, fail }) => {
+                    succeed(({ snapshot, effects }) => {
+                        if (window._focusMenorProductos) {
+                            window._focusMenorProductos = false;
+                            requestAnimationFrame(() => {
+                                requestAnimationFrame(() => {
+                                    const el = document.getElementById('precio_por_menor');
+                                    if (el) { el.focus(); el.select(); }
+                                });
+                            });
                         }
                     });
-                },
+                });
 
-                loadTagsFromWire() {
-                    const tagsInput = this.$wire.tags_input;
-                    if (tagsInput && tagsInput.length > 0) {
-                        this.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
-                    } else {
+                Livewire.on('reset-tags', () => {
+                    window.dispatchEvent(new CustomEvent('reset-tags-alpine'));
+                });
+
+                Livewire.on('load-tags', () => {
+                    window.dispatchEvent(new CustomEvent('load-tags-alpine'));
+                });
+
+                Livewire.on('medida-created', () => {
+                    Livewire.dispatch('$refresh');
+                });
+            }
+
+            // Alpine.js component para tags profesionales
+            window.tagsInput = function() {
+                return {
+                    tags: [],
+                    currentTag: '',
+
+                    init() {
+                        this.loadTagsFromWire();
+
+                        window.addEventListener('reset-tags-alpine', () => {
+                            this.resetTags();
+                        });
+
+                        window.addEventListener('load-tags-alpine', () => {
+                            this.loadTagsFromWire();
+                        });
+
+                        window.addEventListener('tags-loaded', (event) => {
+                            if (event.detail && event.detail.tags) {
+                                this.$wire.tags_input = event.detail.tags;
+                                this.loadTagsFromWire();
+                            }
+                        });
+                    },
+
+                    loadTagsFromWire() {
+                        const tagsInput = this.$wire.tags_input;
+                        if (tagsInput && tagsInput.length > 0) {
+                            this.tags = tagsInput.split(',').map(t => t.trim()).filter(t => t.length > 0);
+                        } else {
+                            this.tags = [];
+                        }
+                    },
+
+                    resetTags() {
                         this.tags = [];
-                    }
-                },
-
-                resetTags() {
-                    this.tags = [];
-                    this.currentTag = '';
-                    if (this.$refs.hiddenInput) {
-                        this.$refs.hiddenInput.value = '';
-                    }
-                },
-
-                addTag() {
-                    const tag = this.currentTag.trim();
-                    if (tag && !this.tags.includes(tag)) {
-                        this.tags.push(tag);
                         this.currentTag = '';
+                        if (this.$refs.hiddenInput) {
+                            this.$refs.hiddenInput.value = '';
+                        }
+                    },
+
+                    addTag() {
+                        const tag = this.currentTag.trim();
+                        if (tag && !this.tags.includes(tag)) {
+                            this.tags.push(tag);
+                            this.currentTag = '';
+                            this.updateHiddenInput();
+                        }
+                    },
+
+                    removeTag(index) {
+                        this.tags.splice(index, 1);
                         this.updateHiddenInput();
-                    }
-                },
+                    },
 
-                removeTag(index) {
-                    this.tags.splice(index, 1);
-                    this.updateHiddenInput();
-                },
-
-                updateHiddenInput() {
-                    const tagsString = this.tags.join(', ');
-                    if (this.$refs.hiddenInput) {
-                        this.$refs.hiddenInput.value = tagsString;
+                    updateHiddenInput() {
+                        const tagsString = this.tags.join(', ');
+                        if (this.$refs.hiddenInput) {
+                            this.$refs.hiddenInput.value = tagsString;
+                        }
+                        this.$wire.tags_input = tagsString;
                     }
-                    this.$wire.tags_input = tagsString;
-                }
+                };
             };
-        };
+        })();
     </script>
     @endscript
 </div>
